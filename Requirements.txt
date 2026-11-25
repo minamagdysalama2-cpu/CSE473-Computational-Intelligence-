@@ -1,0 +1,19 @@
+# Team T01 PyTorch-first base environment.
+# Select compatible PyTorch/torchvision builds for the actual runtime.
+torch
+torchvision
+
+# Data and image processing
+numpy
+Pillow
+pandas
+scipy
+PyYAML
+
+# Evaluation and plotting
+scikit-learn
+matplotlib
+tqdm
+
+# Testing
+pytest
