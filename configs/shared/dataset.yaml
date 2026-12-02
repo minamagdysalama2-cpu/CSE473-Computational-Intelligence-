@@ -1,1 +1,44 @@
-# Dataset configuration placeholder.
+# CSE473 Team T01 — Shared Dataset Configuration
+# Do NOT hard-code personal Colab, Kaggle, or Windows paths in Python code.
+# Override paths via CLI arguments or environment variables (e.g. IMAGENET_RAW_TRAIN_ROOT).
+
+dataset:
+  name: "imagenet_t01_64x64"
+  classes_config: "configs/shared/classes.json"
+  image_size: 64
+  channels: 3
+  storage_dtype: "uint8"
+  max_array_size_mb: 200.0
+  max_images_per_class: 1300
+  expected_test_images_per_class: 50
+  selection_rule: "sorted_filename_lexicographic"
+
+preprocessing:
+  # Aspect-ratio-preserving center crop to 64x64 using PIL.ImageOps.fit
+  method: "aspect_preserving_center_crop"
+  resampling: "bicubic"
+  color_mode: "RGB"
+  # Record any manually excluded offensive/corrupt filenames here to keep builds reproducible
+  excluded_filenames: []
+
+splits:
+  seed: 42
+  val_fraction: 0.10
+  train_label_efficiency_fraction: 0.10
+  stratified: true
+  splits_dir: "data/splits"
+
+paths:
+  # Default relative placeholders; pass real locations via CLI flags or env vars:
+  #   IMAGENET_RAW_TRAIN_ROOT
+  #   IMAGENET_RAW_VAL_ROOT
+  #   IMAGENET_VAL_GROUND_TRUTH
+  #   IMAGENET_SYNSET_MAP (optional, only for numeric ILSVRC2012_validation_ground_truth.txt)
+  raw_train_root: "data/raw/train"
+  raw_val_root: "data/raw/val"
+  val_ground_truth_path: "data/raw/LOC_val_solution.csv"
+  val_ground_truth_format: "auto"  # auto | kaggle_csv | wnid_csv | wnid_txt | ilsvrc_id_txt | wnid_folders
+  synset_map_path: null
+  output_dir: "data/processed"
+  figures_dir: "results/figures"
+  tables_dir: "results/tables"
