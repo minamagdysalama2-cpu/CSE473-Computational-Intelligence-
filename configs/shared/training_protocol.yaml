@@ -1,1 +1,26 @@
-# Shared training protocol placeholder.
+# CSE473 Team T01 — Shared Training & Evaluation Protocol
+# Referenced by Members 1-5 to keep splits, seeds, and contracts identical.
+
+framework: "pytorch"
+num_classes: 10
+image_size: 64
+input_shape_nchw: [3, 64, 64]
+input_range: [0.0, 1.0]
+
+seeds:
+  split_seed: 42
+  default_train_seed: 42
+  label_efficiency_seeds: [42, 123, 456]
+  optimiser_study_seeds: [42, 123, 456]
+
+splits:
+  train: "train"
+  train_10pct: "train_10pct"
+  val: "val"
+  test: "test"
+  allow_augmentation_splits: ["train", "train_10pct"]
+
+logging:
+  runs_dir: "results/runs"
+  checkpoints_registry: "results/checkpoints.csv"
+  predictions_file: "results/predictions.md"

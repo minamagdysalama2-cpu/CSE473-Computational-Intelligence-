@@ -1,0 +1,55 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing & caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# CSE473 STRICT RULE: Never commit raw ImageNet images, processed arrays,
+# generated images, or model checkpoints to GitHub.
+data/raw/
+data/processed/*.npy
+data/processed/*.npz
+data/processed/*.h5
+data/processed/*.pt
+data/processed/*.tar
+data/processed/*.zip
+data/synthetic/
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/*.ckpt
+checkpoints/*.bin
+checkpoints/*.safetensors
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.bin
+*.npy
+*.npz
+
+# Allow small frozen split index files and manifests under data/splits/
+!data/splits/*.json
+!data/splits/*.csv
+!data/splits/*.npy

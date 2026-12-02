@@ -1,3 +1,58 @@
 {
-  "classes": []
+  "team": "T01",
+  "course": "CSE473",
+  "dataset": "ILSVRC-2012",
+  "num_classes": 10,
+  "classes": [
+    {
+      "label": 0,
+      "wordnet_id": "n01871265",
+      "name": "tusker"
+    },
+    {
+      "label": 1,
+      "wordnet_id": "n02058221",
+      "name": "albatross"
+    },
+    {
+      "label": 2,
+      "wordnet_id": "n02109525",
+      "name": "Saint Bernard"
+    },
+    {
+      "label": 3,
+      "wordnet_id": "n02109961",
+      "name": "husky"
+    },
+    {
+      "label": 4,
+      "wordnet_id": "n02486410",
+      "name": "baboon"
+    },
+    {
+      "label": 5,
+      "wordnet_id": "n03485407",
+      "name": "hand-held computer"
+    },
+    {
+      "label": 6,
+      "wordnet_id": "n03854065",
+      "name": "organ"
+    },
+    {
+      "label": 7,
+      "wordnet_id": "n03956157",
+      "name": "planetarium"
+    },
+    {
+      "label": 8,
+      "wordnet_id": "n03958227",
+      "name": "plastic bag"
+    },
+    {
+      "label": 9,
+      "wordnet_id": "n13052670",
+      "name": "hen-of-the-woods"
+    }
+  ]
 }

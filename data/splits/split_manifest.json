@@ -1,0 +1,70 @@
+{
+  "created_at_utc": "2026-12-02T20:49:00.591014+00:00",
+  "seed": 42,
+  "stratified": true,
+  "val_fraction": 0.1,
+  "train_label_efficiency_fraction": 0.1,
+  "split_rule": "Stratified per-class split on training pool using SeedSequence([seed, 1]) for VAL/TRAIN and SeedSequence([seed, 2]) for fixed 10%-label TRAIN subset. TEST is the official ILSVRC-2012 validation set.",
+  "counts": {
+    "train": 11226,
+    "train_10pct": 1122,
+    "val": 1247,
+    "test": 500
+  },
+  "per_class_counts": {
+    "train": {
+      "0": 1170,
+      "1": 1170,
+      "2": 1170,
+      "3": 1170,
+      "4": 1170,
+      "5": 931,
+      "6": 1170,
+      "7": 1143,
+      "8": 962,
+      "9": 1170
+    },
+    "train_10pct": {
+      "0": 117,
+      "1": 117,
+      "2": 117,
+      "3": 117,
+      "4": 117,
+      "5": 93,
+      "6": 117,
+      "7": 114,
+      "8": 96,
+      "9": 117
+    },
+    "val": {
+      "0": 130,
+      "1": 130,
+      "2": 130,
+      "3": 130,
+      "4": 130,
+      "5": 103,
+      "6": 130,
+      "7": 127,
+      "8": 107,
+      "9": 130
+    },
+    "test": {
+      "0": 50,
+      "1": 50,
+      "2": 50,
+      "3": 50,
+      "4": 50,
+      "5": 50,
+      "6": 50,
+      "7": 50,
+      "8": 50,
+      "9": 50
+    }
+  },
+  "files": {
+    "train_indices.npy": "354440a5024eba6b7e13a7fa6198e4c8bc4170c54eaf0056d064d6091b408c40",
+    "train_10pct_indices.npy": "d1f9f80ef7e8a88f32bbc323a0b72fa2680aaaf644b9576821e5f067be9520e3",
+    "val_indices.npy": "ed17aa1cf143e2266738f953b9d16d869ad532d7a773aeb1ed0108d3b8306c29",
+    "test_indices.npy": "82d464b3299c362acc893be19c8c6c18207122df13e1abf008a288be72ad7b01"
+  }
+}

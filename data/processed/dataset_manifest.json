@@ -1,0 +1,108 @@
+{
+  "created_at_utc": "2026-12-02T20:49:00.591785+00:00",
+  "team": "T01",
+  "dataset": "ILSVRC-2012",
+  "classes": [
+    {
+      "label": 0,
+      "wordnet_id": "n01871265",
+      "name": "tusker"
+    },
+    {
+      "label": 1,
+      "wordnet_id": "n02058221",
+      "name": "albatross"
+    },
+    {
+      "label": 2,
+      "wordnet_id": "n02109525",
+      "name": "Saint Bernard"
+    },
+    {
+      "label": 3,
+      "wordnet_id": "n02109961",
+      "name": "husky"
+    },
+    {
+      "label": 4,
+      "wordnet_id": "n02486410",
+      "name": "baboon"
+    },
+    {
+      "label": 5,
+      "wordnet_id": "n03485407",
+      "name": "hand-held computer"
+    },
+    {
+      "label": 6,
+      "wordnet_id": "n03854065",
+      "name": "organ"
+    },
+    {
+      "label": 7,
+      "wordnet_id": "n03956157",
+      "name": "planetarium"
+    },
+    {
+      "label": 8,
+      "wordnet_id": "n03958227",
+      "name": "plastic bag"
+    },
+    {
+      "label": 9,
+      "wordnet_id": "n13052670",
+      "name": "hen-of-the-woods"
+    }
+  ],
+  "preprocessing": {
+    "image_size": 64,
+    "channels": 3,
+    "color_mode": "RGB",
+    "method": "aspect_preserving_center_crop",
+    "resampling": "bicubic",
+    "max_images_per_class": 1300,
+    "selection_rule": "sorted_filename_lexicographic",
+    "excluded_filenames": []
+  },
+  "array": {
+    "filename": "images_uint8.npy",
+    "shape": [
+      12973,
+      64,
+      64,
+      3
+    ],
+    "dtype": "uint8",
+    "file_size_bytes": 159412352,
+    "file_size_mb": 152.027,
+    "sha256": "4cc98ec9cadb017156b66e2e323e5a4646bf24fc42edda9ce46c03c6a7aaf548"
+  },
+  "labels": {
+    "filename": "labels.npy",
+    "shape": [
+      12973
+    ],
+    "dtype": "int64",
+    "min_label": 0,
+    "max_label": 9,
+    "sha256": "869b32bbec915f960fa87a9b83fcdd9f5426a457157b62cb80aa6738a8690b55"
+  },
+  "counts": {
+    "total_converted": 12973,
+    "total_rejected": 0,
+    "train": 11226,
+    "train_10pct": 1122,
+    "val": 1247,
+    "test": 500
+  },
+  "splits": {
+    "seed": 42,
+    "val_fraction": 0.1,
+    "train_label_efficiency_fraction": 0.1,
+    "split_manifest": "split_manifest.json"
+  },
+  "auxiliary_files": {
+    "rejected_files_csv": "rejected_files.csv",
+    "sample_index_csv": "sample_index.csv"
+  }
+}

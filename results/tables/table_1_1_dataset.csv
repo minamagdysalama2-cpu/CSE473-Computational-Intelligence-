@@ -1,0 +1,12 @@
+label,wordnet_id,class_name,train_count,train_10pct_count,val_count,test_count,total_converted,rejected_count,rejected_reasons
+0,n01871265,tusker,1170,117,130,50,1350,0,none
+1,n02058221,albatross,1170,117,130,50,1350,0,none
+2,n02109525,Saint Bernard,1170,117,130,50,1350,0,none
+3,n02109961,husky,1170,117,130,50,1350,0,none
+4,n02486410,baboon,1170,117,130,50,1350,0,none
+5,n03485407,hand-held computer,931,93,103,50,1084,0,none
+6,n03854065,organ,1170,117,130,50,1350,0,none
+7,n03956157,planetarium,1143,114,127,50,1320,0,none
+8,n03958227,plastic bag,962,96,107,50,1119,0,none
+9,n13052670,hen-of-the-woods,1170,117,130,50,1350,0,none
+TOTAL,-,All 10 classes,11226,1122,1247,500,12973,0,-
