@@ -8,7 +8,7 @@ milestone: "milestone_1"
 data:
   processed_dir: "data/processed"
   splits_dir: "data/splits"
-  num_workers: 2
+  num_workers: 0
   pin_memory: true
 
 defaults:
@@ -17,6 +17,7 @@ defaults:
   in_channels: 3
   channels: [64, 128, 256, 512]
   use_residual: true
+  use_amp: true
   epochs: 50
   batch_size: 128
   optimizer: "adamw"
@@ -29,6 +30,7 @@ defaults:
   runs_dir: "results/runs"
   checkpoints_registry: "results/checkpoints.csv"
   save_every_epochs: 10
+  log_every_epochs: 10
 
 # Six controlled configurations with identical epoch budget (50 epochs):
 # 1. Default justified baseline (latent_dim=64, beta=1.0, kl_warmup_epochs=10)

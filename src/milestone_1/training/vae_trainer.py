@@ -85,6 +85,8 @@ def train_vae_experiment(
     active_threshold = float(cfg.get("active_unit_threshold", 0.01))
     grad_clip_norm = cfg.get("grad_clip_norm", 1.0)
     save_every = int(cfg.get("save_every_epochs", 10))
+    log_every = int(cfg.get("log_every_epochs", 10))
+    requested_amp = bool(cfg.get("use_amp", True))
 
     processed_dir = cfg.get("processed_dir", "data/processed")
     splits_dir = cfg.get("splits_dir", "data/splits")
@@ -100,7 +102,11 @@ def train_vae_experiment(
 
     set_global_seed(seed)
     device = get_device(device_preference)
+    use_amp = requested_amp and device.type == "cuda"
+    if device.type == "cuda":
+        torch.backends.cudnn.benchmark = True
     hardware_info = get_hardware_info(device)
+    hardware_info["use_amp"] = use_amp
     use_pin_memory = pin_memory and device.type == "cuda"
 
     if images is None or labels is None:
@@ -131,6 +137,7 @@ def train_vae_experiment(
 
     model = ConvVAE.from_config(cfg).to(device)
     optimizer = _build_optimizer(model, cfg)
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     start_epoch = 1
     global_step = 0
@@ -195,12 +202,15 @@ def train_vae_experiment(
                 bs = int(x.shape[0])
 
                 optimizer.zero_grad(set_to_none=True)
-                recon, mu, logvar = model(x)
+                with torch.amp.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
+                    recon, mu, logvar = model(x)
+
+                # Always compute VAE loss & exp(logvar) in float32 for numerical stability
                 loss, batch_stats = compute_vae_loss(
-                    recon,
-                    x,
-                    mu,
-                    logvar,
+                    recon.float(),
+                    x.float(),
+                    mu.float(),
+                    logvar.float(),
                     beta=effective_beta,
                     recon_loss_type=recon_loss_type,  # type: ignore[arg-type]
                 )
@@ -209,10 +219,12 @@ def train_vae_experiment(
                         f"Non-finite VAE training loss encountered at epoch {epoch}, step {global_step}."
                     )
 
-                loss.backward()
+                scaler.scale(loss).backward()
                 if grad_clip_norm is not None and float(grad_clip_norm) > 0:
+                    scaler.unscale_(optimizer)
                     torch.nn.utils.clip_grad_norm_(model.parameters(), float(grad_clip_norm))
-                optimizer.step()
+                scaler.step(optimizer)
+                scaler.update()
 
                 global_step += 1
                 train_samples += bs
@@ -227,6 +239,7 @@ def train_vae_experiment(
                 device=device,
                 recon_loss_type=recon_loss_type,  # type: ignore[arg-type]
                 active_unit_threshold=active_threshold,
+                use_amp=use_amp,
             )
 
             epoch_row = {
@@ -244,6 +257,18 @@ def train_vae_experiment(
                 "val_active_units": val_metrics["active_units"],
             }
             history.append(epoch_row)
+
+            if log_every > 0 and (epoch == 1 or epoch % log_every == 0 or epoch == epochs):
+                elapsed_now = prior_training_time_sec + (time.perf_counter() - start_time)
+                print(
+                    f"  [{run_name}] epoch {epoch:02d}/{epochs} | "
+                    f"val_recon={val_metrics['recon_loss']:.2f} | "
+                    f"val_kl={val_metrics['kl_divergence']:.2f} | "
+                    f"neg_elbo={val_metrics['neg_elbo_beta1']:.2f} | "
+                    f"AU={val_metrics['active_units']}/{val_metrics['latent_dim']} | "
+                    f"elapsed={elapsed_now:.1f}s",
+                    flush=True,
+                )
 
             # Select best checkpoint after KL warm-up completes (or from any epoch if warmup >= epochs).
             eligible_for_best = (epoch >= warmup_epochs) or (warmup_epochs >= epochs)

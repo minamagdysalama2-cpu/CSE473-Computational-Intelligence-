@@ -62,11 +62,13 @@ def evaluate_vae_on_loader(
     device: torch.device,
     recon_loss_type: ReconLossType = "mse",
     active_unit_threshold: float = 0.01,
+    use_amp: bool = False,
 ) -> dict[str, Any]:
     """Evaluate a VAE on a DataLoader and report VAL/TEST metrics with beta=1 ELBO."""
     if hasattr(model, "eval"):
         model.eval()
 
+    amp_enabled = bool(use_amp) and device.type == "cuda"
     total_samples = 0
     total_recon_selected = 0.0
     total_recon_mse = 0.0
@@ -79,20 +81,27 @@ def evaluate_vae_on_loader(
         images = batch[0].to(device, non_blocking=True)
         batch_size = int(images.shape[0])
         # Deterministic evaluation: encode -> decode(mu) for repeatable VAL/TEST metrics
-        mu, logvar = model.encode(images)
-        recon = model.decode(mu)
+        with torch.amp.autocast(device_type="cuda", dtype=torch.float16, enabled=amp_enabled):
+            mu, logvar = model.encode(images)
+            recon = model.decode(mu)
+
+        # Always compute losses & KL in float32 to prevent FP16 exp(logvar)/sum overflow
+        recon_f = recon.float()
+        images_f = images.float()
+        mu_f = mu.float()
+        logvar_f = logvar.float()
 
         mse_per_sample = compute_reconstruction_loss_per_sample(
-            recon, images, loss_type="mse"
+            recon_f, images_f, loss_type="mse"
         )
         bce_per_sample = compute_reconstruction_loss_per_sample(
-            recon, images, loss_type="bce"
+            recon_f, images_f, loss_type="bce"
         )
         selected_per_sample = (
             mse_per_sample if recon_loss_type == "mse" else bce_per_sample
         )
-        kl_per_sample = compute_kl_divergence_per_sample(mu, logvar)
-        mse_pixel_mean = F.mse_loss(recon, images, reduction="mean")
+        kl_per_sample = compute_kl_divergence_per_sample(mu_f, logvar_f)
+        mse_pixel_mean = F.mse_loss(recon_f, images_f, reduction="mean")
 
         total_samples += batch_size
         total_recon_selected += float(selected_per_sample.sum().item())
@@ -100,7 +109,7 @@ def evaluate_vae_on_loader(
         total_recon_mse_pixel += float(mse_pixel_mean.item()) * batch_size
         total_recon_bce += float(bce_per_sample.sum().item())
         total_kl += float(kl_per_sample.sum().item())
-        all_mu.append(mu.detach().cpu())
+        all_mu.append(mu_f.detach().cpu())
 
     if total_samples == 0:
         raise ValueError("Cannot evaluate VAE on an empty DataLoader.")
