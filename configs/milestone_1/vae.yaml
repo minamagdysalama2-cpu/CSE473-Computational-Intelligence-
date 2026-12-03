@@ -1,1 +1,73 @@
-# VAE configuration placeholder.
+# CSE473 Team T01 — Milestone 1 Convolutional VAE Configuration
+# Owner: Member 2
+# Defines the shared training budget and the six controlled VAE experiments.
+
+owner: "member_2"
+milestone: "milestone_1"
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  num_workers: 2
+  pin_memory: true
+
+defaults:
+  seed: 42
+  image_size: 64
+  in_channels: 3
+  channels: [64, 128, 256, 512]
+  use_residual: true
+  epochs: 50
+  batch_size: 128
+  optimizer: "adamw"
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  grad_clip_norm: 1.0
+  recon_loss_type: "mse"
+  active_unit_threshold: 0.01
+  checkpoint_dir: "checkpoints/milestone_1/vae"
+  runs_dir: "results/runs"
+  checkpoints_registry: "results/checkpoints.csv"
+  save_every_epochs: 10
+
+# Six controlled configurations with identical epoch budget (50 epochs):
+# 1. Default justified baseline (latent_dim=64, beta=1.0, kl_warmup_epochs=10)
+# 2-3. Two alternative latent sizes (32 and 128)
+# 4-5. Two alternative beta values (0.5 and 4.0; with beta=1.0 in default)
+# 6. Required KL warm-up comparison (kl_warmup_epochs=0 vs 10 in default)
+experiments:
+  vae_default:
+    description: "Default justified ConvVAE (D=64, beta=1.0, 10-epoch linear KL warm-up)"
+    latent_dim: 64
+    beta: 1.0
+    kl_warmup_epochs: 10
+
+  vae_latent_32:
+    description: "Alternative latent size 1: tighter bottleneck (D=32, beta=1.0, warmup=10)"
+    latent_dim: 32
+    beta: 1.0
+    kl_warmup_epochs: 10
+
+  vae_latent_128:
+    description: "Alternative latent size 2: wider bottleneck (D=128, beta=1.0, warmup=10)"
+    latent_dim: 128
+    beta: 1.0
+    kl_warmup_epochs: 10
+
+  vae_beta_0_5:
+    description: "Alternative beta 1: weaker KL penalty (D=64, beta=0.5, warmup=10)"
+    latent_dim: 64
+    beta: 0.5
+    kl_warmup_epochs: 10
+
+  vae_beta_4_0:
+    description: "Alternative beta 2: stronger beta-VAE penalty (D=64, beta=4.0, warmup=10)"
+    latent_dim: 64
+    beta: 4.0
+    kl_warmup_epochs: 10
+
+  vae_no_warmup:
+    description: "KL warm-up comparison: no warm-up (D=64, beta=1.0, warmup=0)"
+    latent_dim: 64
+    beta: 1.0
+    kl_warmup_epochs: 0
