@@ -1,0 +1,133 @@
+{
+  "checkpoint_path": "/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_latent_128_best.pt",
+  "checkpoint_epoch": 30,
+  "latent_dim": 128,
+  "projection_method": "tsne",
+  "val_reconstruction_canonical_indices": [
+    3,
+    1324,
+    2602,
+    3913,
+    5200,
+    6516,
+    7548,
+    8836,
+    10107,
+    11189
+  ],
+  "traversal_anchor_canonical_index": 3,
+  "traversed_active_dims": [
+    97,
+    21,
+    68,
+    100,
+    120,
+    7
+  ],
+  "interpolation_canonical_pairs": [
+    [
+      3,
+      1324
+    ],
+    [
+      2608,
+      3944
+    ],
+    [
+      5230,
+      6528
+    ],
+    [
+      7562,
+      8888
+    ],
+    [
+      10132,
+      11228
+    ]
+  ],
+  "overlap_analysis": {
+    "knn_k": 5,
+    "latent_knn_val_accuracy": 0.2374,
+    "closest_centroid_pairs": [
+      {
+        "class_a": 2,
+        "name_a": "Saint Bernard",
+        "class_b": 3,
+        "name_b": "husky",
+        "centroid_l2_distance": 1.1911
+      },
+      {
+        "class_a": 3,
+        "name_a": "husky",
+        "class_b": 8,
+        "name_b": "plastic bag",
+        "centroid_l2_distance": 1.2093
+      },
+      {
+        "class_a": 1,
+        "name_a": "albatross",
+        "class_b": 3,
+        "name_b": "husky",
+        "centroid_l2_distance": 1.2601
+      },
+      {
+        "class_a": 0,
+        "name_a": "tusker",
+        "class_b": 4,
+        "name_b": "baboon",
+        "centroid_l2_distance": 1.3416
+      },
+      {
+        "class_a": 3,
+        "name_a": "husky",
+        "class_b": 4,
+        "name_b": "baboon",
+        "centroid_l2_distance": 1.3688
+      }
+    ],
+    "most_confused_neighbor_pairs": [
+      {
+        "class_a": 0,
+        "name_a": "tusker",
+        "class_b": 4,
+        "name_b": "baboon",
+        "cross_class_knn_hits": 261
+      },
+      {
+        "class_a": 1,
+        "name_a": "albatross",
+        "class_b": 7,
+        "name_b": "planetarium",
+        "cross_class_knn_hits": 247
+      },
+      {
+        "class_a": 1,
+        "name_a": "albatross",
+        "class_b": 4,
+        "name_b": "baboon",
+        "cross_class_knn_hits": 208
+      },
+      {
+        "class_a": 4,
+        "name_a": "baboon",
+        "class_b": 9,
+        "name_b": "hen-of-the-woods",
+        "cross_class_knn_hits": 203
+      },
+      {
+        "class_a": 6,
+        "name_a": "organ",
+        "class_b": 9,
+        "name_b": "hen-of-the-woods",
+        "cross_class_knn_hits": 198
+      }
+    ]
+  },
+  "figures": {
+    "reconstructions": "/kaggle/working/CSE473-Computational-Intelligence-/results/figures/m1_vae_reconstructions.png",
+    "latent_projection": "/kaggle/working/CSE473-Computational-Intelligence-/results/figures/m1_vae_latent_projection.png",
+    "latent_traversals": "/kaggle/working/CSE473-Computational-Intelligence-/results/figures/m1_vae_latent_traversals.png",
+    "latent_interpolations": "/kaggle/working/CSE473-Computational-Intelligence-/results/figures/m1_vae_latent_interpolations.png"
+  }
+}

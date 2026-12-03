@@ -1,0 +1,7 @@
+experiment_name,selected,status,latent_dim,beta,kl_warmup_epochs,best_epoch,val_recon_loss,val_recon_mse_per_pixel,val_kl_divergence,val_neg_elbo_beta1,val_active_units,val_active_units_ratio,training_time_sec,peak_gpu_memory_mb,checkpoint_path
+vae_default,False,completed,64,1.0,10,25,192.758254,0.01568671,60.810071,253.568325,64,1.0,465.4359,1287.98,/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_default_best.pt
+vae_latent_32,False,completed,32,1.0,10,18,230.059068,0.01872226,48.734001,278.793069,32,1.0,462.0376,1285.53,/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_latent_32_best.pt
+vae_latent_128,True,completed,128,1.0,10,30,189.87243,0.01545186,60.299382,250.171812,128,1.0,462.882,1193.32,/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_latent_128_best.pt
+vae_beta_0_5,False,completed,64,0.5,10,25,178.567474,0.01453186,87.97418,266.541655,64,1.0,473.1991,1171.01,/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_beta_0_5_best.pt
+vae_beta_4_0,False,completed,64,4.0,10,48,254.01519,0.02067181,23.291317,277.306507,52,0.8125,466.2839,1177.01,/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_beta_4_0_best.pt
+vae_no_warmup,False,completed,64,1.0,0,25,194.532243,0.01583107,58.093654,252.625897,64,1.0,481.9956,1171.76,/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_no_warmup_best.pt

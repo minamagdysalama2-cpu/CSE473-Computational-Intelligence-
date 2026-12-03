@@ -1,1 +1,7 @@
-checkpoint,notes
+checkpoint,experiment_name,milestone,owner,epoch,global_step,sha256,cloud_location,notes
+vae_default_best.pt,vae_default,milestone_1,member_2,25,2200,e6c44c699489a9876755fd602890a4827cc2004608e1dc8acfce7bc90abc9198,https://drive.google.com/drive/folders/1UxM5bn-9xufDwX1Wd9kO7zzIqnw70eQT?usp=sharing,Best VAL neg_elbo_beta1=253.5700 at epoch 25
+vae_latent_128_best.pt,vae_latent_128,milestone_1,member_2,30,2640,df4cfa35bc85bda66e9b383c284aec73706b02636c4b6af61b89611d461d8347,https://drive.google.com/drive/folders/1UxM5bn-9xufDwX1Wd9kO7zzIqnw70eQT?usp=sharing,SELECTED M1 VAE — Best VAL neg_elbo_beta1=250.1726 at epoch 30 (AU=128/128)
+vae_beta_4_0_best.pt,vae_beta_4_0,milestone_1,member_2,48,4224,cba4c596ef2d9e3563a0c658f14b8c4f095bf8db61194e05bfa25dfb0e164310,https://drive.google.com/drive/folders/1UxM5bn-9xufDwX1Wd9kO7zzIqnw70eQT?usp=sharing,Best VAL neg_elbo_beta1=277.3084 at epoch 48 (AU=52/64)
+vae_latent_32_best.pt,vae_latent_32,milestone_1,member_2,18,1584,73c35cd337122b5fb0313c6fefca50f890c449515bd9977bef456bf2b9938206,https://drive.google.com/drive/folders/1UxM5bn-9xufDwX1Wd9kO7zzIqnw70eQT?usp=sharing,Best VAL neg_elbo_beta1=278.7897 at epoch 18
+vae_beta_0_5_best.pt,vae_beta_0_5,milestone_1,member_2,25,2200,3686ea0fd50edee370716deb277b8a2a6cd54d4d508e3b591f5ec8714cd338ef,https://drive.google.com/drive/folders/1UxM5bn-9xufDwX1Wd9kO7zzIqnw70eQT?usp=sharing,Best VAL neg_elbo_beta1=266.5480 at epoch 25
+vae_no_warmup_best.pt,vae_no_warmup,milestone_1,member_2,25,2200,c2a718b5df0cb6b05c9b0c35137d0a32ab76116ff42f57a85c7b9c5eedeb2877,https://drive.google.com/drive/folders/1UxM5bn-9xufDwX1Wd9kO7zzIqnw70eQT?usp=sharing,Best VAL neg_elbo_beta1=252.6219 at epoch 25

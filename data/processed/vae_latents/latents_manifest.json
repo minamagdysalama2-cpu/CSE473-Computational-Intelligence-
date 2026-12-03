@@ -1,0 +1,50 @@
+{
+  "created_at_utc": "2026-12-03T19:33:35.109667+00:00",
+  "checkpoint_path": "/kaggle/working/CSE473-Computational-Intelligence-/checkpoints/milestone_1/vae/vae_latent_128_best.pt",
+  "checkpoint_sha256": "df4cfa35bc85bda66e9b383c284aec73706b02636c4b6af61b89611d461d8347",
+  "checkpoint_epoch": 30,
+  "latent_dim": 128,
+  "representation": "posterior_mean_mu_deterministic",
+  "model_config": {
+    "latent_dim": 128,
+    "channels": [
+      64,
+      128,
+      256,
+      512
+    ],
+    "image_size": 64,
+    "in_channels": 3,
+    "use_residual": true
+  },
+  "splits": {
+    "train": {
+      "file": "train_latents.npz",
+      "num_samples": 11226,
+      "latent_dim": 128,
+      "mu_dtype": "float32",
+      "sha256": "2587746cd7df17873bf1af4ddde7dfa6921ec98e6de8285d16528cf32cbd5955"
+    },
+    "train_10pct": {
+      "file": "train_10pct_latents.npz",
+      "num_samples": 1122,
+      "latent_dim": 128,
+      "mu_dtype": "float32",
+      "sha256": "e4d5e6b70401961324417e400086b20d7ae235e572425b4979c623b6ffa42766"
+    },
+    "val": {
+      "file": "val_latents.npz",
+      "num_samples": 1247,
+      "latent_dim": 128,
+      "mu_dtype": "float32",
+      "sha256": "488e5297b7c02ac673ef05d2dc40ce70130758e5de9461c50b0aea80b3f512b9"
+    },
+    "test": {
+      "file": "test_latents.npz",
+      "num_samples": 500,
+      "latent_dim": 128,
+      "mu_dtype": "float32",
+      "sha256": "b22b65a12e7445d367d4fb999f1fecd9b56bf0a29eb39f2cc00a998aa26f68f7"
+    }
+  }
+}
