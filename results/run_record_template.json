@@ -1,0 +1,23 @@
+{
+  "experiment_name": "",
+  "milestone": "milestone_1",
+  "owner": "member_2",
+  "status": "completed",
+  "created_at_utc": "",
+  "git_commit": "",
+  "seed": 42,
+  "config": {},
+  "hardware": {
+    "device": "cpu",
+    "gpu_name": "CPU",
+    "torch_version": "",
+    "python_version": "",
+    "platform": ""
+  },
+  "training_time_sec": 0.0,
+  "peak_gpu_memory_mb": 0.0,
+  "final_metrics": {},
+  "history": [],
+  "checkpoint_path": "",
+  "notes": ""
+}
