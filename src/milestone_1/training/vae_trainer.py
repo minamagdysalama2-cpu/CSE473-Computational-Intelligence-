@@ -13,9 +13,10 @@ import torch
 from torch import optim
 
 from src.common.checkpointing import load_checkpoint, save_checkpoint
-from src.common.experiment_logging import create_run_record, save_run_record
+from src.common.experiment_logging import create_run_record, load_run_record, save_run_record
 from src.common.metrics import evaluate_vae_on_loader
 from src.common.utilities import (
+    compute_sha256,
     get_device,
     get_hardware_info,
     get_peak_gpu_memory_mb,
@@ -139,6 +140,8 @@ def train_vae_experiment(
     best_ckpt_path = checkpoint_dir / f"{run_name}_best.pt"
     last_ckpt_path = checkpoint_dir / f"{run_name}_last.pt"
     best_ckpt_sha = ""
+    prior_training_time_sec = 0.0
+    prior_peak_mem_mb = 0.0
 
     if resume_from is not None:
         payload = load_checkpoint(
@@ -154,6 +157,20 @@ def train_vae_experiment(
         history = list(extra.get("history", []))
         best_val_elbo = float(extra.get("best_val_elbo", math.inf))
         best_epoch = int(extra.get("best_epoch", 0))
+        best_ckpt_sha = str(extra.get("best_ckpt_sha", ""))
+        prior_training_time_sec = float(extra.get("cumulative_time_sec", 0.0))
+        prior_peak_mem_mb = float(extra.get("peak_gpu_memory_mb", 0.0))
+
+        # Fall back to prior JSON run record if resuming a checkpoint saved before tracking cumulative time
+        existing_run_json = runs_dir / f"{run_name}.json"
+        if prior_training_time_sec <= 0.0 and existing_run_json.is_file():
+            prev_rec = load_run_record(existing_run_json)
+            prior_training_time_sec = float(prev_rec.get("training_time_sec", 0.0))
+            prior_peak_mem_mb = max(
+                prior_peak_mem_mb, float(prev_rec.get("peak_gpu_memory_mb", 0.0))
+            )
+            if not best_ckpt_sha:
+                best_ckpt_sha = str(prev_rec.get("checkpoint_sha256", ""))
 
     reset_peak_gpu_memory(device)
     start_time = time.perf_counter()
@@ -256,6 +273,8 @@ def train_vae_experiment(
                 )
 
             if (save_every > 0 and epoch % save_every == 0) or epoch == epochs:
+                running_total_time = prior_training_time_sec + (time.perf_counter() - start_time)
+                running_peak_mem = max(prior_peak_mem_mb, get_peak_gpu_memory_mb(device))
                 save_checkpoint(
                     last_ckpt_path,
                     model=model,
@@ -270,17 +289,22 @@ def train_vae_experiment(
                         "history": history,
                         "best_epoch": best_epoch,
                         "best_val_elbo": best_val_elbo,
+                        "best_ckpt_sha": best_ckpt_sha,
+                        "cumulative_time_sec": round(running_total_time, 4),
+                        "peak_gpu_memory_mb": round(running_peak_mem, 4),
                     },
                     include_rng_states=True,
                     registry_path=None,
                 )
 
-        elapsed_sec = time.perf_counter() - start_time
-        peak_mem_mb = get_peak_gpu_memory_mb(device)
+        elapsed_sec = prior_training_time_sec + (time.perf_counter() - start_time)
+        peak_mem_mb = max(prior_peak_mem_mb, get_peak_gpu_memory_mb(device))
 
         # Evaluate the saved best checkpoint cleanly on VAL for final record consistency.
         if best_ckpt_path.is_file():
             load_checkpoint(best_ckpt_path, model=model, map_location=device)
+            if not best_ckpt_sha:
+                best_ckpt_sha = compute_sha256(best_ckpt_path)
         final_val_metrics = evaluate_vae_on_loader(
             model,
             val_loader,
@@ -323,8 +347,8 @@ def train_vae_experiment(
         return record
 
     except Exception as exc:
-        elapsed_sec = time.perf_counter() - start_time
-        peak_mem_mb = get_peak_gpu_memory_mb(device)
+        elapsed_sec = prior_training_time_sec + (time.perf_counter() - start_time)
+        peak_mem_mb = max(prior_peak_mem_mb, get_peak_gpu_memory_mb(device))
         failed_record = create_run_record(
             experiment_name=run_name,
             milestone=milestone,

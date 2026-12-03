@@ -11,7 +11,7 @@
 
 - **Model (`src/milestone_1/vae/model.py`):** `ConvVAE` built from scratch in PyTorch:
   - **Encoder (`ConvVAEEncoder`):** 4 stride-2 convolutional downsampling stages (`64→32→16→8→4`) with `BatchNorm2d`, `SiLU`, residual refinement blocks, and linear heads `fc_mu`, `fc_logvar` (clamped to `[-12, 12]`).
-  - **Reparameterization:** $z = \mu + \exp(0.5 \cdot \text{logvar}) \odot \epsilon$, $\epsilon \sim \mathcal{N}(0, I)$.
+  - **Reparameterization:** $z = \mu + \exp(0.5 \cdot \text{logvar}) \odot \epsilon$, $\epsilon \sim \mathcal{N}(0, I)$ during training; deterministic $z = \mu$ in `eval()` mode or when `deterministic=True` for repeatable VAL reconstructions and metrics.
   - **Decoder (`ConvVAEDecoder`):** Linear projection to `512 × 4 × 4` followed by 4 nearest-neighbor upsampling + `3×3` conv stages (`4→8→16→32→64`) with residual blocks and final `Sigmoid()` mapping outputs strictly to `[0, 1]`.
 - **Loss & Metrics (`src/milestone_1/vae/losses.py`, `src/common/metrics/vae_metrics.py`):**
   - Reconstruction loss: per-image summed MSE over `(3, 64, 64)`, averaged over the batch (`recon_mse_per_pixel` also logged).
@@ -40,30 +40,40 @@ All runs share `epochs: 50`, `batch_size: 128`, `AdamW(lr=3e-4, weight_decay=1e-
 pytest -q
 ```
 
-### 2. Train All Six Controlled VAE Runs (GPU / Colab recommended)
-First place Member 1's `images_uint8.npy` and `labels.npy` inside `data/processed/`, then run:
+### 2. One-Batch Overfit Sanity Check
 ```bash
-python -m src.milestone_1.training.vae_trainer --config configs/milestone_1/vae.yaml --all
-```
-Or run/resume a single configuration:
-```bash
-python -m src.milestone_1.training.vae_trainer --config configs/milestone_1/vae.yaml --run vae_default
-python -m src.milestone_1.training.vae_trainer --config configs/milestone_1/vae.yaml --run vae_default --resume checkpoints/milestone_1/vae/vae_default_last.pt
+python -m src.milestone_1.vae.overfit_check --batch-size 8 --steps 200
 ```
 
-### 3. Generate Table 1.2 & Training Curves from JSON Run Records
+### 3. Train All Six Controlled VAE Runs (GPU / Colab recommended)
+First place Member 1's `images_uint8.npy` and `labels.npy` inside `data/processed/`, then run:
+```bash
+python -m src.milestone_1.vae.train --config configs/milestone_1/vae.yaml --all
+```
+Or run/resume a single configuration (resuming accumulates `training_time_sec` and preserves peak GPU memory & checkpoint SHA-256):
+```bash
+python -m src.milestone_1.vae.train --config configs/milestone_1/vae.yaml --run vae_default
+python -m src.milestone_1.vae.train --config configs/milestone_1/vae.yaml --run vae_default --resume checkpoints/milestone_1/vae/vae_default_last.pt
+```
+
+### 4. Generate Table 1.2 (With Selected VAE Marked) & Training Curves
 ```bash
 python -m src.milestone_1.vae.compare_runs --config configs/milestone_1/vae.yaml
 ```
 
-### 4. Standalone Checkpoint Evaluation (VAL or TEST)
+### 5. Standalone Checkpoint Evaluation (VAL or TEST)
 ```bash
-python -m src.milestone_1.vae.evaluate --checkpoint checkpoints/milestone_1/vae/vae_default_best.pt --split val
+python -m src.milestone_1.vae.evaluate --checkpoint checkpoints/milestone_1/vae/<selected>_best.pt --split val
 ```
 
-### 5. Run VAL Latent Space Analysis & Figures
+### 6. Export Deterministic Latent Features (`mu`) for Member 3
 ```bash
-python -m src.milestone_1.latent_analysis.analyze --checkpoint checkpoints/milestone_1/vae/vae_default_best.pt
+python -m src.milestone_1.vae.encode --checkpoint checkpoints/milestone_1/vae/<selected>_best.pt
+```
+
+### 7. Run VAL Latent Space Analysis & Figures
+```bash
+python -m src.milestone_1.latent_analysis.analyze --checkpoint checkpoints/milestone_1/vae/<selected>_best.pt
 ```
 
 ---
@@ -71,23 +81,29 @@ python -m src.milestone_1.latent_analysis.analyze --checkpoint checkpoints/miles
 ## 3. Handoff Contracts (Member 2 → Member 3 & Member 5)
 
 ```python
+import numpy as np
 from src.milestone_1.vae.evaluate import load_vae_from_checkpoint
 
+# Option A: Load frozen encoder directly
 vae, payload = load_vae_from_checkpoint("checkpoints/milestone_1/vae/<selected>_best.pt")
 mu, logvar = vae.encode(x)      # x: [B, 3, 64, 64] float32 in [0, 1] -> mu: [B, latent_dim]
 recon = vae.decode(mu)          # recon: [B, 3, 64, 64] float32 in [0, 1]
-recon_s, mu, logvar = vae(x)    # full forward pass
+
+# Option B: Load cached deterministic posterior means exported by encode.py
+train_latents = np.load("data/processed/vae_latents/train_latents.npz")
+X_train_mu, y_train, canon_idx = train_latents["mu"], train_latents["labels"], train_latents["canonical_indices"]
 ```
 
-- **For Member 3 (Classification & Label-Efficiency):** Use `vae.encoder` (`ConvVAEEncoder`) for frozen linear/MLP probes on `mu` (`[B, latent_dim]`) and end-to-end fine-tuning.
-- **For Member 5 (Milestone 2 Generation & VAE-GAN):** Use `vae.encoder`, `vae.decoder`, `vae.latent_dim`, and reuse the exact canonical VAL indices stored in `results/milestone_1/vae_analysis_metadata.json` for reconstruction and interpolation comparisons.
+- **Why posterior mean `mu` (not sampled `z`):** `mu` is deterministic and noise-free for cached probe features and fair comparisons across linear/MLP probes.
+- **For Member 3 (Classification & Label-Efficiency):** Use `vae.encoder` (`ConvVAEEncoder`) or exported `*_latents.npz` for frozen probes, and fine-tune `vae.encoder` end-to-end.
+- **For Member 5 (Milestone 2 Generation & VAE-GAN):** Reuse `vae.encoder`, `vae.decoder`, `vae.latent_dim`, and the exact canonical VAL indices in `results/milestone_1/vae_analysis_metadata.json` for reconstruction and interpolation comparisons.
 
 ---
 
 ## 4. Acceptance Checklist
-- [x] `ConvVAE` implements `VAEModelContract` (`encode`, `decode`, `forward`).
+- [x] `ConvVAE` implements `VAEModelContract` (`encode`, `decode`, `forward`) with deterministic `z = mu` eval mode.
 - [x] Six controlled configurations defined in `configs/milestone_1/vae.yaml`.
 - [x] Pre-experiment predictions recorded in `results/predictions.md`.
-- [x] Resumable checkpointing, SHA-256 registry (`results/checkpoints.csv`), and JSON run records (`results/runs/`) implemented.
-- [x] Standalone evaluation (`src.milestone_1.vae.evaluate`), comparison table/curves (`src.milestone_1.vae.compare_runs`), and VAL latent analysis (`src.milestone_1.latent_analysis.analyze`) implemented.
-- [ ] Run the 6 VAE experiments on GPU with `data/processed/images_uint8.npy` and commit resulting `results/runs/*.json`, Table 1.2, figures, and `results/checkpoints.csv`.
+- [x] Resumable checkpointing (cumulative time & SHA-256 registry), JSON run records (`results/runs/`), one-batch overfit check (`overfit_check.py`), and latent exporter (`encode.py`) implemented.
+- [x] Standalone evaluation (`evaluate.py`), Table 1.2 with `selected` marker & TRAIN/VAL curves (`compare_runs.py`), and VAL latent analysis (`analyze.py`) implemented.
+- [ ] Execute the 6 VAE runs on GPU with `data/processed/images_uint8.npy`, upload the selected checkpoint to Google Drive, and commit `results/runs/*.json`, Table 1.2, figures, `vae_analysis_metadata.json`, and `results/checkpoints.csv`.

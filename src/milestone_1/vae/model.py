@@ -196,8 +196,15 @@ class ConvVAE(nn.Module):
         return self.encoder(x)
 
     @staticmethod
-    def reparameterize(mu: torch.Tensor, logvar: torch.Tensor) -> torch.Tensor:
-        """Sample `z = mu + std * eps` during training/stochastic pass."""
+    def reparameterize(
+        mu: torch.Tensor,
+        logvar: torch.Tensor,
+        *,
+        deterministic: bool = False,
+    ) -> torch.Tensor:
+        """Sample `z = mu + std * eps`, or return `mu` directly when `deterministic=True`."""
+        if deterministic:
+            return mu
         std = torch.exp(0.5 * logvar)
         eps = torch.randn_like(std)
         return mu + std * eps
@@ -207,11 +214,19 @@ class ConvVAE(nn.Module):
         return self.decoder(z)
 
     def forward(
-        self, x: torch.Tensor
+        self,
+        x: torch.Tensor,
+        *,
+        deterministic: bool | None = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Full VAE forward pass -> `(reconstruction, mu, logvar)`."""
+        """Full VAE forward pass -> `(reconstruction, mu, logvar)`.
+
+        Uses stochastic reparameterization in `train()` mode and deterministic `z = mu`
+        in `eval()` mode unless `deterministic` is explicitly specified.
+        """
         mu, logvar = self.encode(x)
-        z = self.reparameterize(mu, logvar)
+        use_deterministic = (not self.training) if deterministic is None else bool(deterministic)
+        z = self.reparameterize(mu, logvar, deterministic=use_deterministic)
         recon = self.decode(z)
         return recon, mu, logvar
 

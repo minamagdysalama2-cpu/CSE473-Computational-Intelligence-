@@ -11,9 +11,15 @@ import torch
 from src.common.data_contracts import VAEModelContract
 from src.common.utilities import load_yaml_config
 from src.milestone_1.training import resolve_experiment_config, train_vae_experiment
-from src.milestone_1.vae import ConvVAE, compute_kl_beta, compute_vae_loss
+from src.milestone_1.vae import (
+    ConvVAE,
+    compute_kl_beta,
+    compute_vae_loss,
+    run_one_batch_overfit_check,
+)
 from src.milestone_1.vae.compare_runs import (
     build_vae_comparison_table,
+    plot_selected_vae_train_val_curves,
     plot_vae_training_curves,
     select_best_vae_run,
 )
@@ -40,6 +46,7 @@ def test_conv_vae_contract_shapes_range_and_gradients() -> None:
     assert isinstance(vae, VAEModelContract)
 
     x = torch.rand(4, 3, 64, 64, dtype=torch.float32)
+    vae.train()
     recon, mu, logvar = vae(x)
     assert recon.shape == (4, 3, 64, 64)
     assert mu.shape == (4, 16)
@@ -47,15 +54,34 @@ def test_conv_vae_contract_shapes_range_and_gradients() -> None:
     assert float(recon.min().item()) >= 0.0
     assert float(recon.max().item()) <= 1.0
 
+    # Reparameterization: deterministic equals mu, stochastic differs across draws
+    z_det = vae.reparameterize(mu, logvar, deterministic=True)
+    assert torch.equal(z_det, mu)
+    z_s1 = vae.reparameterize(mu, logvar, deterministic=False)
+    z_s2 = vae.reparameterize(mu, logvar, deterministic=False)
+    assert not torch.allclose(z_s1, z_s2)
+
     loss, stats = compute_vae_loss(recon, x, mu, logvar, beta=0.5, recon_loss_type="mse")
     assert torch.isfinite(loss)
     assert abs(stats["neg_elbo_beta1"] - (stats["recon_loss"] + stats["kl_divergence"])) < 1e-4
 
     loss.backward()
-    grad_norms = [
-        p.grad.abs().sum().item() for p in vae.parameters() if p.grad is not None
-    ]
-    assert len(grad_norms) > 0 and sum(grad_norms) > 0.0
+    # Verify gradients reach BOTH latent heads (fc_mu and fc_logvar)
+    assert vae.encoder.fc_mu.weight.grad is not None
+    assert vae.encoder.fc_logvar.weight.grad is not None
+    assert float(vae.encoder.fc_mu.weight.grad.abs().sum().item()) > 0.0
+    assert float(vae.encoder.fc_logvar.weight.grad.abs().sum().item()) > 0.0
+
+    # Eval mode must be deterministic across repeated encode() and forward() calls
+    vae.eval()
+    with torch.no_grad():
+        mu1, lv1 = vae.encode(x)
+        mu2, lv2 = vae.encode(x)
+        r1, _, _ = vae(x)
+        r2, _, _ = vae(x)
+    assert torch.equal(mu1, mu2)
+    assert torch.equal(lv1, lv2)
+    assert torch.equal(r1, r2)
 
     samples = vae.sample(3, device=torch.device("cpu"))
     assert samples.shape == (3, 3, 64, 64)
@@ -68,6 +94,24 @@ def test_kl_warmup_schedule() -> None:
     assert compute_kl_beta(2, target_beta=2.0, warmup_epochs=4) == 1.0
     assert compute_kl_beta(4, target_beta=2.0, warmup_epochs=4) == 2.0
     assert compute_kl_beta(8, target_beta=2.0, warmup_epochs=4) == 2.0
+
+
+def test_one_batch_overfit_check(tmp_path: Path) -> None:
+    torch.manual_seed(0)
+    batch = torch.rand(4, 3, 64, 64, dtype=torch.float32)
+    tiny_vae = ConvVAE(latent_dim=16, channels=(8, 16, 32, 32), use_residual=False)
+    grid_path = tmp_path / "overfit_grid.png"
+    res = run_one_batch_overfit_check(
+        batch,
+        model=tiny_vae,
+        steps=25,
+        lr=3e-3,
+        beta=0.05,
+        device_preference="cpu",
+        save_grid_path=grid_path,
+    )
+    assert res["final_loss"] < res["initial_loss"]
+    assert grid_path.is_file() and grid_path.stat().st_size > 0
 
 
 def test_vae_yaml_defines_six_controlled_experiments() -> None:
@@ -118,8 +162,9 @@ def test_train_resume_evaluate_and_compare_runs_smoke(tmp_path: Path) -> None:
     assert rec1["status"] == "completed"
     assert len(rec1["history"]) == 2
     assert Path(rec1["checkpoint_path"]).is_file()
+    assert len(rec1["checkpoint_sha256"]) == 64
 
-    # Resume for 1 additional epoch from last checkpoint.
+    # Resume for 1 additional epoch from last checkpoint and verify cumulative time & SHA
     last_ckpt = tmp_path / "ckpts" / "vae_default_last.pt"
     resumed_cfg = dict(base_cfg, epochs=3)
     rec1_resumed = train_vae_experiment(
@@ -131,12 +176,14 @@ def test_train_resume_evaluate_and_compare_runs_smoke(tmp_path: Path) -> None:
         register_checkpoints=True,
     )
     assert len(rec1_resumed["history"]) == 3
+    assert rec1_resumed["training_time_sec"] >= rec1["training_time_sec"]
+    assert len(rec1_resumed["checkpoint_sha256"]) == 64
 
     loaded_vae, _ = load_vae_from_checkpoint(rec1_resumed["checkpoint_path"], device=torch.device("cpu"))
     assert isinstance(loaded_vae, VAEModelContract)
     assert loaded_vae.latent_dim == 8
 
-    # Second quick run to test table & curve comparison.
+    # Second quick run to test table & curve comparison
     cfg2 = dict(base_cfg, experiment_name="vae_beta_4_0", beta=4.0, epochs=3)
     rec2 = train_vae_experiment(
         cfg2,
@@ -146,19 +193,28 @@ def test_train_resume_evaluate_and_compare_runs_smoke(tmp_path: Path) -> None:
         register_checkpoints=True,
     )
 
+    best = select_best_vae_run([rec1_resumed, rec2], min_active_units=0)
     table_csv = build_vae_comparison_table(
         [rec1_resumed, rec2],
         output_csv=tmp_path / "table_1_2.csv",
+        selected_experiment_name=str(best["experiment_name"]),
     )
     curves_png = plot_vae_training_curves(
         [rec1_resumed, rec2],
         output_path=tmp_path / "curves.png",
     )
-    best = select_best_vae_run([rec1_resumed, rec2], min_active_units=0)
+    sel_curves_png = plot_selected_vae_train_val_curves(
+        best,
+        output_path=tmp_path / "selected_train_val_curves.png",
+    )
     assert table_csv.is_file()
     assert curves_png.is_file() and curves_png.stat().st_size > 0
+    assert sel_curves_png.is_file() and sel_curves_png.stat().st_size > 0
     assert best["experiment_name"] in {"vae_default", "vae_beta_4_0"}
 
     with table_csv.open("r", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     assert len(rows) == 2
+    selected_rows = [r for r in rows if r["selected"] == "True"]
+    assert len(selected_rows) == 1
+    assert selected_rows[0]["experiment_name"] == best["experiment_name"]

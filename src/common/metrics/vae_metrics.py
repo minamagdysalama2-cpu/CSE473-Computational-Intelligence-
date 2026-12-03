@@ -78,7 +78,9 @@ def evaluate_vae_on_loader(
     for batch in loader:
         images = batch[0].to(device, non_blocking=True)
         batch_size = int(images.shape[0])
-        recon, mu, logvar = model(images)
+        # Deterministic evaluation: encode -> decode(mu) for repeatable VAL/TEST metrics
+        mu, logvar = model.encode(images)
+        recon = model.decode(mu)
 
         mse_per_sample = compute_reconstruction_loss_per_sample(
             recon, images, loss_type="mse"

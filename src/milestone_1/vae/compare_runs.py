@@ -17,6 +17,7 @@ from src.common.utilities import ensure_dir, load_yaml_config, resolve_path
 
 TABLE_1_2_COLUMNS = (
     "experiment_name",
+    "selected",
     "status",
     "latent_dim",
     "beta",
@@ -56,18 +57,31 @@ def build_vae_comparison_table(
     records: Sequence[dict[str, Any]],
     *,
     output_csv: str | Path = "results/tables/table_1_2_vae_experiments.csv",
+    selected_experiment_name: Optional[str] = None,
 ) -> Path:
-    """Write Table 1.2 comparing all VAE runs from their JSON records."""
+    """Write Table 1.2 comparing all VAE runs from their JSON records, marking the selected VAE."""
     out_path = resolve_path(output_csv)
     ensure_dir(out_path.parent)
+
+    chosen_name = selected_experiment_name
+    if chosen_name is None:
+        try:
+            chosen_name = str(select_best_vae_run(records, min_active_units=1)["experiment_name"])
+        except ValueError:
+            try:
+                chosen_name = str(select_best_vae_run(records, min_active_units=0)["experiment_name"])
+            except ValueError:
+                chosen_name = None
 
     rows: list[dict[str, Any]] = []
     for rec in records:
         cfg = rec.get("config", {})
         metrics = rec.get("final_metrics", {})
+        exp_name = str(rec.get("experiment_name", ""))
         rows.append(
             {
-                "experiment_name": rec.get("experiment_name", ""),
+                "experiment_name": exp_name,
+                "selected": exp_name == chosen_name if chosen_name is not None else False,
                 "status": rec.get("status", ""),
                 "latent_dim": cfg.get("latent_dim", ""),
                 "beta": cfg.get("beta", ""),
@@ -145,6 +159,46 @@ def plot_vae_training_curves(
     return out_path
 
 
+def plot_selected_vae_train_val_curves(
+    selected_record: dict[str, Any],
+    *,
+    output_path: str | Path = "results/figures/m1_vae_selected_train_val_curves.png",
+) -> Path:
+    """Plot TRAIN vs VAL reconstruction and KL divergence curves for the selected VAE."""
+    hist = selected_record.get("history", [])
+    if not hist:
+        raise ValueError("Selected VAE run record contains no epoch history to plot.")
+
+    out_path = resolve_path(output_path)
+    ensure_dir(out_path.parent)
+
+    epochs = [int(h["epoch"]) for h in hist]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+
+    axes[0].plot(epochs, [float(h["train_recon_loss"]) for h in hist], linewidth=1.8, label="TRAIN")
+    axes[0].plot(epochs, [float(h["val_recon_loss"]) for h in hist], linewidth=1.8, linestyle="--", label="VAL")
+    axes[0].set_title("Reconstruction Loss (TRAIN vs VAL)", fontsize=11, fontweight="bold")
+    axes[0].set_xlabel("Epoch")
+    axes[0].set_ylabel("Summed MSE per Image")
+    axes[0].grid(True, alpha=0.3)
+    axes[0].legend()
+
+    axes[1].plot(epochs, [float(h["train_kl_divergence"]) for h in hist], linewidth=1.8, label="TRAIN")
+    axes[1].plot(epochs, [float(h["val_kl_divergence"]) for h in hist], linewidth=1.8, linestyle="--", label="VAL")
+    axes[1].set_title("KL Divergence (TRAIN vs VAL)", fontsize=11, fontweight="bold")
+    axes[1].set_xlabel("Epoch")
+    axes[1].set_ylabel("KL (Nats)")
+    axes[1].grid(True, alpha=0.3)
+    axes[1].legend()
+
+    exp_name = selected_record.get("experiment_name", "selected_vae")
+    fig.suptitle(f"Milestone 1 — Selected VAE ({exp_name}) Training Curves", fontsize=12.5, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
+
+
 def select_best_vae_run(
     records: Sequence[dict[str, Any]],
     *,
@@ -171,19 +225,30 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     parser.add_argument("--runs-dir", type=str, default="results/runs")
     parser.add_argument("--table-out", type=str, default="results/tables/table_1_2_vae_experiments.csv")
     parser.add_argument("--fig-out", type=str, default="results/figures/m1_vae_training_curves.png")
+    parser.add_argument(
+        "--selected-fig-out",
+        type=str,
+        default="results/figures/m1_vae_selected_train_val_curves.png",
+    )
     args = parser.parse_args(argv)
 
     records = load_vae_experiment_records(config_path=args.config, runs_dir=args.runs_dir)
     if not records:
         raise FileNotFoundError(f"No VAE run records found under {args.runs_dir}.")
 
-    table_path = build_vae_comparison_table(records, output_csv=args.table_out)
-    fig_path = plot_vae_training_curves(records, output_path=args.fig_out)
     best = select_best_vae_run(records)
-    print(f"Table saved : {table_path}")
-    print(f"Figure saved: {fig_path}")
+    table_path = build_vae_comparison_table(
+        records,
+        output_csv=args.table_out,
+        selected_experiment_name=str(best["experiment_name"]),
+    )
+    fig_path = plot_vae_training_curves(records, output_path=args.fig_out)
+    sel_fig_path = plot_selected_vae_train_val_curves(best, output_path=args.selected_fig_out)
+    print(f"Table saved          : {table_path}")
+    print(f"Comparison fig saved : {fig_path}")
+    print(f"Selected fig saved   : {sel_fig_path}")
     print(
-        f"Selected VAE: {best['experiment_name']} "
+        f"Selected VAE         : {best['experiment_name']} "
         f"(VAL neg_elbo_beta1={best['final_metrics']['val_neg_elbo_beta1']:.4f}, "
         f"active_units={best['final_metrics']['val_active_units']})"
     )
