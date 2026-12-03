@@ -1,6 +1,7 @@
 # Member 2 — Milestone 1: Convolutional VAE & Latent Space Analysis
 
-**Owner:** Member 2  
+**Owner:** Member 2 (Belal — `belalnasr57@gmail.com`)  
+**Contributors:** Architecture, controlled experiment design, trainer, evaluation, and latent analysis by Member 2 (Belal); FP16 AMP speedup & Kaggle GPU run support by Member 1.  
 **Status:** Complete (all 6 controlled GPU runs, latent analysis, Member 3 latent export, and tests verified)  
 **Contract Reference:** `docs/interfaces/README.md` (`VAEModelContract` in `src/common/data_contracts/contracts.py`)  
 **Dependency:** Member 1 canonical dataset (`data/processed/images_uint8.npy`, `labels.npy`) and frozen splits (`data/splits/`)
