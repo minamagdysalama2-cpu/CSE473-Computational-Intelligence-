@@ -1,1 +1,129 @@
-# Classification configuration placeholder.
+# CSE473 Team T01 — Milestone 1 Classification Configuration
+# Owner: Member 3 (Classification, Evaluation & Synthetic-Augmentation Evaluation)
+# Shared training rules: same image augmentation, step budget, and VAL early-stopping
+# across image-based classifiers; max 8 hyperparameter trials per model at 100% labels.
+
+owner: "member_3"
+milestone: "milestone_1"
+framework: "pytorch"
+num_classes: 10
+classes_config: "configs/shared/classes.json"
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  latents_dir: "data/processed/vae_latents"
+  num_workers: 0
+  pin_memory: true
+
+selected_vae:
+  experiment_name: "vae_latent_128"
+  checkpoint_path: "checkpoints/milestone_1/vae/vae_latent_128_best.pt"
+  latent_dim: 128
+  channels: [64, 128, 256, 512]
+  image_size: 64
+  in_channels: 3
+  use_residual: true
+
+# Common image augmentation policy applied ONLY on 'train' and 'train_10pct' splits.
+augmentation:
+  random_horizontal_flip_p: 0.5
+  random_crop_size: 64
+  random_crop_padding: 4
+  random_crop_padding_mode: "reflect"
+
+# Shared step-budget training & VAL early-stopping protocol for all classifiers.
+training_protocol:
+  seed: 42
+  batch_size: 128
+  max_steps: 3000
+  eval_every_steps: 100
+  early_stopping_metric: "val_macro_f1"
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0005
+  max_hyperparameter_trials: 8
+  grad_clip_norm: 1.0
+  use_amp: true
+  save_every_steps: 500
+  checkpoint_dir: "checkpoints/milestone_1/classifiers"
+  runs_dir: "results/runs"
+  checkpoints_registry: "results/checkpoints.csv"
+  tables_dir: "results/tables"
+  figures_dir: "results/figures"
+
+models:
+  linear_probe:
+    description: "Linear probe (128 -> 10) trained on frozen selected VAE posterior means (mu)."
+    model_type: "linear_probe"
+    input_type: "latent"
+    latent_dim: 128
+    batch_size: 128
+    max_steps: 2000
+    eval_every_steps: 50
+    early_stopping_patience: 10
+    optimizer: "adamw"
+    learning_rate: 0.003
+    weight_decay: 0.001
+    scheduler: "cosine"
+    use_amp: false
+
+  mlp_probe:
+    description: "One-hidden-layer MLP probe (128 -> 256 -> ReLU -> Dropout -> 10) on frozen VAE mu."
+    model_type: "mlp_probe"
+    input_type: "latent"
+    latent_dim: 128
+    hidden_dim: 256
+    dropout: 0.2
+    activation: "relu"
+    batch_size: 128
+    max_steps: 2000
+    eval_every_steps: 50
+    early_stopping_patience: 10
+    optimizer: "adamw"
+    learning_rate: 0.001
+    weight_decay: 0.0005
+    scheduler: "cosine"
+    use_amp: false
+
+  finetuned_vae_encoder:
+    description: "Selected ConvVAE encoder initialized from vae_latent_128_best.pt + 10-class head."
+    model_type: "vae_encoder_classifier"
+    input_type: "image"
+    pretrained_vae_checkpoint: "checkpoints/milestone_1/vae/vae_latent_128_best.pt"
+    load_vae_encoder_weights: true
+    head_input: "mu"
+    dropout: 0.2
+    optimizer: "adamw"
+    learning_rate: 0.0003
+    weight_decay: 0.0001
+    scheduler: "cosine"
+
+  supervised_baseline:
+    description: "Identical ConvVAE encoder architecture trained from random initialization with labels only."
+    model_type: "vae_encoder_classifier"
+    input_type: "image"
+    pretrained_vae_checkpoint: null
+    load_vae_encoder_weights: false
+    head_input: "mu"
+    dropout: 0.2
+    optimizer: "adamw"
+    learning_rate: 0.0005
+    weight_decay: 0.0001
+    scheduler: "cosine"
+
+  pretrained_resnet18:
+    description: "ImageNet-1k pretrained ResNet-18 fine-tuned on TRAIN (optimistic upper reference; compare on TEST only)."
+    model_type: "pretrained_resnet18"
+    input_type: "image"
+    is_pretrained_reference: true
+    compare_on_test_only: true
+    weights: "IMAGENET1K_V1"
+    resize_to: 224
+    interpolation: "bicubic"
+    normalize_mean: [0.485, 0.456, 0.406]
+    normalize_std: [0.229, 0.224, 0.225]
+    dropout: 0.0
+    optimizer: "adamw"
+    learning_rate: 0.0001
+    weight_decay: 0.0001
+    scheduler: "cosine"

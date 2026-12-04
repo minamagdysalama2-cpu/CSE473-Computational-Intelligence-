@@ -1,1 +1,23 @@
-# Label-efficiency configuration placeholder.
+# CSE473 Team T01 — Milestone 1 Label-Efficiency Configuration (10% Labels)
+# Owner: Member 3
+# Reuses Member 1's fixed stratified train_10pct_indices.npy and the exact 100%-label
+# hyperparameters unchanged across three seeds [42, 123, 456].
+
+owner: "member_3"
+milestone: "milestone_1"
+base_config: "configs/milestone_1/classification.yaml"
+
+split: "train_10pct"
+seeds: [42, 123, 456]
+
+# Models required by Milestone 1 Section 3 (Label Efficiency) & Table 1.4:
+# VAE itself remains pretrained on 100% of TRAIN images without labels; VAL keeps all labels.
+models:
+  - "linear_probe"
+  - "finetuned_vae_encoder"
+  - "supervised_baseline"
+
+outputs:
+  runs_dir: "results/runs"
+  table_csv: "results/tables/table_1_4_label_efficiency.csv"
+  figure_png: "results/figures/m1_label_efficiency.png"
