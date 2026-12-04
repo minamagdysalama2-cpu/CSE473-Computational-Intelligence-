@@ -1,4 +1,0 @@
-model_name,val_acc_100pct,val_macro_f1_100pct,test_acc_100pct,test_macro_f1_100pct,val_acc_10pct_mean,val_acc_10pct_std,val_macro_f1_10pct_mean,val_macro_f1_10pct_std,test_acc_10pct_mean,test_acc_10pct_std,test_macro_f1_10pct_mean,test_macro_f1_10pct_std,num_10pct_seeds
-linear_probe,0.443464,0.435211,,,0.351243,0.002892,0.341147,0.002073,0.325333,0.005033,0.315173,0.006507,3
-finetuned_vae_encoder,0.825982,0.821782,,,0.616413,0.010154,0.60858,0.010209,0.600667,0.02203,0.598259,0.021244,3
-supervised_baseline,0.860465,0.858136,,,0.649559,0.005614,0.640249,0.003239,0.638,0.019287,0.633959,0.018633,3

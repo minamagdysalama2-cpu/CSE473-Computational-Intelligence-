@@ -263,7 +263,7 @@ def plot_classifier_learning_curves(
         bbox_to_anchor=(0.5, -0.14),
     )
     fig.suptitle("Milestone 1 — Classifier Validation Learning Curves", fontsize=13, fontweight="bold")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.93), h_pad=1.6)
     fig.savefig(out_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
     return out_path
@@ -359,7 +359,7 @@ def plot_confusion_matrix_figure(
                 fontsize=8,
             )
 
-    fig.tight_layout()
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.93), h_pad=1.6)
     fig.savefig(out_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
     return out_path
@@ -418,7 +418,7 @@ def plot_most_confused_pair_examples(
         fontsize=11.5,
         fontweight="bold",
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.93), h_pad=1.6)
     fig.savefig(out_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
     return out_path
