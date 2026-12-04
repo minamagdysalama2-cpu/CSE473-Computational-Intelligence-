@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any, Literal, Protocol, Tuple, runtime_checkable
 
 import numpy as np
@@ -53,6 +53,25 @@ class RejectedFileRecord:
     label: int
     source_split: str
     reason: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class SyntheticBatchMetadata:
+    """Provenance metadata required for every generated image archive in Milestone 2."""
+
+    generator_name: str
+    checkpoint_id: str
+    random_seed: int
+    num_samples: int
+    class_counts: dict[str, int]
+    generation_config: dict[str, Any] = field(default_factory=dict)
+    source_label_regime: Literal["train_100pct", "train_10pct", "unconditional"] = "train_100pct"
+    checkpoint_sha256: str = ""
+    conditional_method: str = "class_conditional_gaussian"
+    created_at_utc: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
