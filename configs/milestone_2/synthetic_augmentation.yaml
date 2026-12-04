@@ -1,1 +1,41 @@
-# Synthetic augmentation configuration placeholder.
+# CSE473 Team T01 — Milestone 2 Synthetic-Data Augmentation Configuration
+# Owner: Member 3 (downstream evaluation) consuming Member 5 synthetic batches & Member 4 classifier.
+
+owner: "member_3"
+milestone: "milestone_2"
+base_classification_config: "configs/milestone_1/classification.yaml"
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  # Expected Member 5 generated .npz archives (kept outside GitHub under data/synthetic/):
+  synthetic_10pct_path: "data/synthetic/vae_gan_train_10pct_samples.npz"
+  synthetic_100pct_path: "data/synthetic/vae_gan_train_100pct_samples.npz"
+
+ratios: [0.0, 0.25, 0.5, 1.0]
+
+label_settings:
+  10pct:
+    split: "train_10pct"
+    seeds: [42, 123, 456]
+  100pct:
+    split: "train"
+    seeds: [42]
+
+# Classifier families required by Milestone 2 Section 5:
+# (a) best_optimizer_study_classifier (supplied by Member 4 interface)
+# (b) finetuned_vae_encoder (same architecture/hyperparameters as Milestone 1)
+classifiers:
+  - "best_optimizer_study_classifier"
+  - "finetuned_vae_encoder"
+
+filtering:
+  require_balanced_per_class: true
+  allow_val_or_test_leakage: false
+  validate_uint8_nhwc_range: true
+
+outputs:
+  checkpoint_dir: "checkpoints/milestone_2/synthetic_augmentation"
+  runs_dir: "results/runs"
+  table_csv: "results/tables/table_2_5_augmentation.csv"
+  figure_png: "results/figures/m2_accuracy_vs_synthetic_ratio.png"
