@@ -1,0 +1,796 @@
+{
+  "experiment_name": "supervised_baseline_10pct_seed456",
+  "milestone": "milestone_1",
+  "owner": "member_3",
+  "status": "completed",
+  "created_at_utc": "2026-12-04T12:39:55.093715+00:00",
+  "git_commit": "unknown",
+  "seed": 456,
+  "config": {
+    "processed_dir": "data/processed",
+    "splits_dir": "data/splits",
+    "latents_dir": "data/processed/vae_latents",
+    "num_workers": 0,
+    "pin_memory": true,
+    "seed": 456,
+    "batch_size": 128,
+    "max_steps": 3000,
+    "eval_every_steps": 100,
+    "early_stopping_metric": "val_macro_f1",
+    "early_stopping_patience": 8,
+    "early_stopping_min_delta": 0.0005,
+    "max_hyperparameter_trials": 8,
+    "grad_clip_norm": 1.0,
+    "use_amp": true,
+    "save_every_steps": 500,
+    "checkpoint_dir": "checkpoints/milestone_1/classifiers",
+    "runs_dir": "results/runs",
+    "checkpoints_registry": "results/checkpoints.csv",
+    "tables_dir": "results/tables",
+    "figures_dir": "results/figures",
+    "augmentation": {
+      "random_horizontal_flip_p": 0.5,
+      "random_crop_size": 64,
+      "random_crop_padding": 4,
+      "random_crop_padding_mode": "reflect"
+    },
+    "selected_vae": {
+      "experiment_name": "vae_latent_128",
+      "checkpoint_path": "checkpoints/milestone_1/vae/vae_latent_128_best.pt",
+      "latent_dim": 128,
+      "channels": [
+        64,
+        128,
+        256,
+        512
+      ],
+      "image_size": 64,
+      "in_channels": 3,
+      "use_residual": true
+    },
+    "description": "Identical ConvVAE encoder architecture trained from random initialization with labels only.",
+    "model_type": "vae_encoder_classifier",
+    "input_type": "image",
+    "pretrained_vae_checkpoint": null,
+    "load_vae_encoder_weights": false,
+    "head_input": "mu",
+    "dropout": 0.2,
+    "optimizer": "adamw",
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0001,
+    "scheduler": "cosine",
+    "model_name": "supervised_baseline",
+    "experiment_name": "supervised_baseline_10pct_seed456",
+    "owner": "member_3",
+    "milestone": "milestone_1",
+    "num_classes": 10,
+    "label_fraction": 0.1,
+    "train_10pct_indices_sha256": "d1f9f80ef7e8a88f32bbc323a0b72fa2680aaaf644b9576821e5f067be9520e3",
+    "train_10pct_per_class_counts": {
+      "tusker": 117,
+      "albatross": 117,
+      "Saint Bernard": 117,
+      "husky": 117,
+      "baboon": 117,
+      "hand-held computer": 93,
+      "organ": 117,
+      "planetarium": 114,
+      "plastic bag": 96,
+      "hen-of-the-woods": 117
+    }
+  },
+  "hardware": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "torch_version": "2.11.0+cu130",
+    "python_version": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "gpu_total_memory_mb": 14911.69,
+    "use_amp": true
+  },
+  "training_time_sec": 160.6922,
+  "peak_gpu_memory_mb": 464.87,
+  "final_metrics": {
+    "best_step": 2000,
+    "total_steps_executed": 2800,
+    "max_steps_budget": 3000,
+    "stopped_early": true,
+    "total_params": 11126922,
+    "trainable_params": 10078218,
+    "val_loss": 3.115256,
+    "val_top1_accuracy": 0.649559,
+    "val_macro_f1": 0.639892,
+    "val_inference_time_sec": 0.155948,
+    "val_inference_ms_per_image": 0.125059,
+    "val_per_class_counts": {
+      "0": {
+        "name": "tusker",
+        "true_count": 130,
+        "pred_count": 131,
+        "correct_count": 93,
+        "precision": 0.709924,
+        "recall": 0.715385,
+        "f1": 0.712644
+      },
+      "1": {
+        "name": "albatross",
+        "true_count": 130,
+        "pred_count": 126,
+        "correct_count": 86,
+        "precision": 0.68254,
+        "recall": 0.661538,
+        "f1": 0.671875
+      },
+      "2": {
+        "name": "Saint Bernard",
+        "true_count": 130,
+        "pred_count": 136,
+        "correct_count": 91,
+        "precision": 0.669118,
+        "recall": 0.7,
+        "f1": 0.684211
+      },
+      "3": {
+        "name": "husky",
+        "true_count": 130,
+        "pred_count": 117,
+        "correct_count": 70,
+        "precision": 0.598291,
+        "recall": 0.538462,
+        "f1": 0.566802
+      },
+      "4": {
+        "name": "baboon",
+        "true_count": 130,
+        "pred_count": 124,
+        "correct_count": 69,
+        "precision": 0.556452,
+        "recall": 0.530769,
+        "f1": 0.543307
+      },
+      "5": {
+        "name": "hand-held computer",
+        "true_count": 103,
+        "pred_count": 114,
+        "correct_count": 74,
+        "precision": 0.649123,
+        "recall": 0.718447,
+        "f1": 0.682028
+      },
+      "6": {
+        "name": "organ",
+        "true_count": 130,
+        "pred_count": 128,
+        "correct_count": 104,
+        "precision": 0.8125,
+        "recall": 0.8,
+        "f1": 0.806202
+      },
+      "7": {
+        "name": "planetarium",
+        "true_count": 127,
+        "pred_count": 130,
+        "correct_count": 87,
+        "precision": 0.669231,
+        "recall": 0.685039,
+        "f1": 0.677043
+      },
+      "8": {
+        "name": "plastic bag",
+        "true_count": 107,
+        "pred_count": 76,
+        "correct_count": 32,
+        "precision": 0.421053,
+        "recall": 0.299065,
+        "f1": 0.349727
+      },
+      "9": {
+        "name": "hen-of-the-woods",
+        "true_count": 130,
+        "pred_count": 165,
+        "correct_count": 104,
+        "precision": 0.630303,
+        "recall": 0.8,
+        "f1": 0.705085
+      }
+    },
+    "val_confusion_matrix": [
+      [
+        93,
+        2,
+        4,
+        3,
+        15,
+        0,
+        4,
+        3,
+        2,
+        4
+      ],
+      [
+        3,
+        86,
+        5,
+        5,
+        8,
+        2,
+        0,
+        10,
+        6,
+        5
+      ],
+      [
+        4,
+        4,
+        91,
+        16,
+        3,
+        1,
+        1,
+        1,
+        2,
+        7
+      ],
+      [
+        3,
+        10,
+        16,
+        70,
+        9,
+        4,
+        1,
+        3,
+        7,
+        7
+      ],
+      [
+        14,
+        5,
+        11,
+        5,
+        69,
+        3,
+        3,
+        8,
+        5,
+        7
+      ],
+      [
+        2,
+        2,
+        1,
+        1,
+        3,
+        74,
+        2,
+        4,
+        7,
+        7
+      ],
+      [
+        2,
+        0,
+        0,
+        4,
+        0,
+        5,
+        104,
+        3,
+        4,
+        8
+      ],
+      [
+        4,
+        4,
+        1,
+        5,
+        4,
+        9,
+        7,
+        87,
+        4,
+        2
+      ],
+      [
+        4,
+        11,
+        5,
+        6,
+        8,
+        15,
+        2,
+        10,
+        32,
+        14
+      ],
+      [
+        2,
+        2,
+        2,
+        2,
+        5,
+        1,
+        4,
+        1,
+        7,
+        104
+      ]
+    ],
+    "test_loss": 3.016723,
+    "test_top1_accuracy": 0.646,
+    "test_macro_f1": 0.639903,
+    "test_inference_time_sec": 0.079857,
+    "test_inference_ms_per_image": 0.159715,
+    "test_per_class_counts": {
+      "0": {
+        "name": "tusker",
+        "true_count": 50,
+        "pred_count": 56,
+        "correct_count": 34,
+        "precision": 0.607143,
+        "recall": 0.68,
+        "f1": 0.641509
+      },
+      "1": {
+        "name": "albatross",
+        "true_count": 50,
+        "pred_count": 54,
+        "correct_count": 39,
+        "precision": 0.722222,
+        "recall": 0.78,
+        "f1": 0.75
+      },
+      "2": {
+        "name": "Saint Bernard",
+        "true_count": 50,
+        "pred_count": 49,
+        "correct_count": 33,
+        "precision": 0.673469,
+        "recall": 0.66,
+        "f1": 0.666667
+      },
+      "3": {
+        "name": "husky",
+        "true_count": 50,
+        "pred_count": 42,
+        "correct_count": 25,
+        "precision": 0.595238,
+        "recall": 0.5,
+        "f1": 0.543478
+      },
+      "4": {
+        "name": "baboon",
+        "true_count": 50,
+        "pred_count": 54,
+        "correct_count": 35,
+        "precision": 0.648148,
+        "recall": 0.7,
+        "f1": 0.673077
+      },
+      "5": {
+        "name": "hand-held computer",
+        "true_count": 50,
+        "pred_count": 43,
+        "correct_count": 27,
+        "precision": 0.627907,
+        "recall": 0.54,
+        "f1": 0.580645
+      },
+      "6": {
+        "name": "organ",
+        "true_count": 50,
+        "pred_count": 52,
+        "correct_count": 38,
+        "precision": 0.730769,
+        "recall": 0.76,
+        "f1": 0.745098
+      },
+      "7": {
+        "name": "planetarium",
+        "true_count": 50,
+        "pred_count": 49,
+        "correct_count": 31,
+        "precision": 0.632653,
+        "recall": 0.62,
+        "f1": 0.626263
+      },
+      "8": {
+        "name": "plastic bag",
+        "true_count": 50,
+        "pred_count": 36,
+        "correct_count": 19,
+        "precision": 0.527778,
+        "recall": 0.38,
+        "f1": 0.44186
+      },
+      "9": {
+        "name": "hen-of-the-woods",
+        "true_count": 50,
+        "pred_count": 65,
+        "correct_count": 42,
+        "precision": 0.646154,
+        "recall": 0.84,
+        "f1": 0.730435
+      }
+    },
+    "test_confusion_matrix": [
+      [
+        34,
+        0,
+        1,
+        0,
+        4,
+        1,
+        2,
+        3,
+        3,
+        2
+      ],
+      [
+        3,
+        39,
+        0,
+        1,
+        2,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      [
+        1,
+        3,
+        33,
+        5,
+        1,
+        1,
+        0,
+        3,
+        2,
+        1
+      ],
+      [
+        4,
+        4,
+        4,
+        25,
+        5,
+        2,
+        0,
+        2,
+        2,
+        2
+      ],
+      [
+        4,
+        1,
+        3,
+        3,
+        35,
+        2,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        2,
+        2,
+        2,
+        27,
+        4,
+        1,
+        5,
+        5
+      ],
+      [
+        2,
+        0,
+        0,
+        1,
+        0,
+        2,
+        38,
+        3,
+        0,
+        4
+      ],
+      [
+        3,
+        3,
+        0,
+        0,
+        1,
+        3,
+        2,
+        31,
+        4,
+        3
+      ],
+      [
+        3,
+        2,
+        5,
+        5,
+        3,
+        3,
+        4,
+        2,
+        19,
+        4
+      ],
+      [
+        2,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        42
+      ]
+    ]
+  },
+  "history": [
+    {
+      "step": 100,
+      "lr": 0.00049863,
+      "train_loss": 1.466372,
+      "train_top1_accuracy": 0.523015,
+      "val_loss": 1.956004,
+      "val_top1_accuracy": 0.459503,
+      "val_macro_f1": 0.454223
+    },
+    {
+      "step": 200,
+      "lr": 0.00049455,
+      "train_loss": 0.615943,
+      "train_top1_accuracy": 0.790056,
+      "val_loss": 1.768288,
+      "val_top1_accuracy": 0.591018,
+      "val_macro_f1": 0.58495
+    },
+    {
+      "step": 300,
+      "lr": 0.00048779,
+      "train_loss": 0.27671,
+      "train_top1_accuracy": 0.906014,
+      "val_loss": 2.202157,
+      "val_top1_accuracy": 0.574178,
+      "val_macro_f1": 0.561737
+    },
+    {
+      "step": 400,
+      "lr": 0.00047843,
+      "train_loss": 0.183524,
+      "train_top1_accuracy": 0.939054,
+      "val_loss": 2.104022,
+      "val_top1_accuracy": 0.589415,
+      "val_macro_f1": 0.57953
+    },
+    {
+      "step": 500,
+      "lr": 0.00046657,
+      "train_loss": 0.124492,
+      "train_top1_accuracy": 0.957498,
+      "val_loss": 2.397994,
+      "val_top1_accuracy": 0.600642,
+      "val_macro_f1": 0.589222
+    },
+    {
+      "step": 600,
+      "lr": 0.00045235,
+      "train_loss": 0.085435,
+      "train_top1_accuracy": 0.971532,
+      "val_loss": 2.48034,
+      "val_top1_accuracy": 0.600642,
+      "val_macro_f1": 0.594472
+    },
+    {
+      "step": 700,
+      "lr": 0.00043591,
+      "train_loss": 0.071775,
+      "train_top1_accuracy": 0.975702,
+      "val_loss": 3.106898,
+      "val_top1_accuracy": 0.566961,
+      "val_macro_f1": 0.548027
+    },
+    {
+      "step": 800,
+      "lr": 0.00041745,
+      "train_loss": 0.063335,
+      "train_top1_accuracy": 0.980994,
+      "val_loss": 3.10156,
+      "val_top1_accuracy": 0.575782,
+      "val_macro_f1": 0.572057
+    },
+    {
+      "step": 900,
+      "lr": 0.00039715,
+      "train_loss": 0.044939,
+      "train_top1_accuracy": 0.986093,
+      "val_loss": 2.986877,
+      "val_top1_accuracy": 0.598236,
+      "val_macro_f1": 0.585173
+    },
+    {
+      "step": 1000,
+      "lr": 0.00037525,
+      "train_loss": 0.040838,
+      "train_top1_accuracy": 0.98733,
+      "val_loss": 2.773401,
+      "val_top1_accuracy": 0.619888,
+      "val_macro_f1": 0.612838
+    },
+    {
+      "step": 1100,
+      "lr": 0.00035198,
+      "train_loss": 0.027957,
+      "train_top1_accuracy": 0.990698,
+      "val_loss": 3.078626,
+      "val_top1_accuracy": 0.615076,
+      "val_macro_f1": 0.603811
+    },
+    {
+      "step": 1200,
+      "lr": 0.0003276,
+      "train_loss": 0.022601,
+      "train_top1_accuracy": 0.993264,
+      "val_loss": 3.132161,
+      "val_top1_accuracy": 0.630313,
+      "val_macro_f1": 0.619489
+    },
+    {
+      "step": 1300,
+      "lr": 0.00030237,
+      "train_loss": 0.016198,
+      "train_top1_accuracy": 0.995269,
+      "val_loss": 3.210441,
+      "val_top1_accuracy": 0.623897,
+      "val_macro_f1": 0.615202
+    },
+    {
+      "step": 1400,
+      "lr": 0.00027658,
+      "train_loss": 0.010809,
+      "train_top1_accuracy": 0.996472,
+      "val_loss": 2.948783,
+      "val_top1_accuracy": 0.625501,
+      "val_macro_f1": 0.618591
+    },
+    {
+      "step": 1500,
+      "lr": 0.0002505,
+      "train_loss": 0.005823,
+      "train_top1_accuracy": 0.998717,
+      "val_loss": 2.944834,
+      "val_top1_accuracy": 0.645549,
+      "val_macro_f1": 0.636556
+    },
+    {
+      "step": 1600,
+      "lr": 0.00022442,
+      "train_loss": 0.002131,
+      "train_top1_accuracy": 0.999439,
+      "val_loss": 2.897999,
+      "val_top1_accuracy": 0.642342,
+      "val_macro_f1": 0.633012
+    },
+    {
+      "step": 1700,
+      "lr": 0.00019863,
+      "train_loss": 0.002506,
+      "train_top1_accuracy": 0.999278,
+      "val_loss": 3.117033,
+      "val_top1_accuracy": 0.625501,
+      "val_macro_f1": 0.615494
+    },
+    {
+      "step": 1800,
+      "lr": 0.0001734,
+      "train_loss": 0.001871,
+      "train_top1_accuracy": 0.999518,
+      "val_loss": 3.134829,
+      "val_top1_accuracy": 0.636728,
+      "val_macro_f1": 0.624056
+    },
+    {
+      "step": 1900,
+      "lr": 0.00014902,
+      "train_loss": 0.000531,
+      "train_top1_accuracy": 0.99992,
+      "val_loss": 3.126355,
+      "val_top1_accuracy": 0.64154,
+      "val_macro_f1": 0.634075
+    },
+    {
+      "step": 2000,
+      "lr": 0.00012575,
+      "train_loss": 0.000181,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.115256,
+      "val_top1_accuracy": 0.649559,
+      "val_macro_f1": 0.639892
+    },
+    {
+      "step": 2100,
+      "lr": 0.00010385,
+      "train_loss": 0.000149,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.100311,
+      "val_top1_accuracy": 0.646351,
+      "val_macro_f1": 0.635616
+    },
+    {
+      "step": 2200,
+      "lr": 8.355e-05,
+      "train_loss": 0.000153,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.098127,
+      "val_top1_accuracy": 0.646351,
+      "val_macro_f1": 0.634159
+    },
+    {
+      "step": 2300,
+      "lr": 6.509e-05,
+      "train_loss": 7.7e-05,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.083171,
+      "val_top1_accuracy": 0.646351,
+      "val_macro_f1": 0.63438
+    },
+    {
+      "step": 2400,
+      "lr": 4.865e-05,
+      "train_loss": 4e-05,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.118747,
+      "val_top1_accuracy": 0.643144,
+      "val_macro_f1": 0.63102
+    },
+    {
+      "step": 2500,
+      "lr": 3.443e-05,
+      "train_loss": 5.3e-05,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.116561,
+      "val_top1_accuracy": 0.643945,
+      "val_macro_f1": 0.632005
+    },
+    {
+      "step": 2600,
+      "lr": 2.257e-05,
+      "train_loss": 0.000104,
+      "train_top1_accuracy": 0.99992,
+      "val_loss": 3.109048,
+      "val_top1_accuracy": 0.642342,
+      "val_macro_f1": 0.630335
+    },
+    {
+      "step": 2700,
+      "lr": 1.321e-05,
+      "train_loss": 5.5e-05,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.141686,
+      "val_top1_accuracy": 0.643144,
+      "val_macro_f1": 0.6314
+    },
+    {
+      "step": 2800,
+      "lr": 6.45e-06,
+      "train_loss": 0.000103,
+      "train_top1_accuracy": 1.0,
+      "val_loss": 3.115426,
+      "val_top1_accuracy": 0.642342,
+      "val_macro_f1": 0.630766
+    }
+  ],
+  "checkpoint_path": "/kaggle/working/repo/checkpoints/milestone_1/classifiers/supervised_baseline_10pct_seed456_best.pt",
+  "checkpoint_sha256": "1c604a653baf0ab11c85b468148e9138785908db6374cd794cf83bd644188f74",
+  "notes": "Identical ConvVAE encoder architecture trained from random initialization with labels only."
+}
