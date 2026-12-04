@@ -89,4 +89,4 @@ python -m src.milestone_1.data.dataset
 - [x] Frozen split indices (`data/splits/*.npy`, `split_manifest.json`) committed to Git.
 - [x] Preprocessing manifest (`dataset_manifest.json`), `rejected_files.csv`, `sample_index.csv`, Table 1.1 CSV, and audit figures committed to Git.
 - [x] Automated `pytest` suite (`9 passed`) and DataLoader smoke check (`[4, 3, 64, 64]` `float32` in `[0, 1]`) verified.
-- [ ] Teammate verification (Member 2 / Member 3 loads a batch cleanly from Colab).
+- [x] Teammate verification (verified by Member 2 across all 6 GPU VAE runs and Member 3 across all 14 classification/label-efficiency runs).
