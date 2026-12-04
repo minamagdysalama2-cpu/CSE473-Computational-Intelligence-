@@ -1,0 +1,50 @@
+{
+  "manifest_version": "1.0",
+  "owner": "member_5",
+  "milestone": "milestone_1",
+  "coordinated_with": "member_2",
+  "source_metadata": "results/milestone_1/vae_analysis_metadata.json",
+  "split": "val",
+  "selected_vae_checkpoint": "checkpoints/milestone_1/vae/vae_latent_128_best.pt",
+  "selected_vae_latent_dim": 128,
+  "val_reconstruction_examples": [
+    {"canonical_index": 3, "label": 0, "synset": "n01871265", "class_name": "tusker"},
+    {"canonical_index": 1324, "label": 1, "synset": "n02058221", "class_name": "albatross"},
+    {"canonical_index": 2602, "label": 2, "synset": "n02109525", "class_name": "Saint Bernard"},
+    {"canonical_index": 3913, "label": 3, "synset": "n02109961", "class_name": "husky"},
+    {"canonical_index": 5200, "label": 4, "synset": "n02486410", "class_name": "baboon"},
+    {"canonical_index": 6516, "label": 5, "synset": "n03485407", "class_name": "hand-held computer"},
+    {"canonical_index": 7548, "label": 6, "synset": "n03854065", "class_name": "organ"},
+    {"canonical_index": 8836, "label": 7, "synset": "n03956157", "class_name": "planetarium"},
+    {"canonical_index": 10107, "label": 8, "synset": "n03958227", "class_name": "plastic bag"},
+    {"canonical_index": 11189, "label": 9, "synset": "n13052670", "class_name": "hen-of-the-woods"}
+  ],
+  "cross_class_interpolation_pairs": [
+    {
+      "index_a": 3, "label_a": 0, "class_a": "tusker",
+      "index_b": 1324, "label_b": 1, "class_b": "albatross"
+    },
+    {
+      "index_a": 2608, "label_a": 2, "class_a": "Saint Bernard",
+      "index_b": 3944, "label_b": 3, "class_b": "husky"
+    },
+    {
+      "index_a": 5230, "label_a": 4, "class_a": "baboon",
+      "index_b": 6528, "label_b": 5, "class_b": "hand-held computer"
+    },
+    {
+      "index_a": 7562, "label_a": 6, "class_a": "organ",
+      "index_b": 8888, "label_b": 7, "class_b": "planetarium"
+    },
+    {
+      "index_a": 10132, "label_a": 8, "class_a": "plastic bag",
+      "index_b": 11228, "label_b": 9, "class_b": "hen-of-the-woods"
+    }
+  ],
+  "intended_comparison_figures": [
+    "results/figures/m1_vae_reconstructions.png",
+    "results/figures/m1_vae_latent_interpolations.png",
+    "results/milestone_2/figures/m2_vae_vs_vaegan_reconstructions.png",
+    "results/milestone_2/figures/m2_vae_vs_vaegan_interpolations.png"
+  ]
+}

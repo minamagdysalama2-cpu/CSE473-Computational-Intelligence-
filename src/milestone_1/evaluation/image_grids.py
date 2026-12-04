@@ -1,8 +1,8 @@
-"""Reusable image-grid plotting utilities for Member 5 generation & VAE-GAN comparisons.
+"""Reusable Milestone 1 image-grid visualization utilities (Member 5).
 
 Explicitly handles `[B, 3, H, W]` (NCHW) and `[B, H, W, 3]` (NHWC) tensors/arrays
 without silently swapping channels, clamps to display range, and converts cleanly
-to `uint8` RGB for PNG export.
+to `uint8` RGB for saved PNGs while keeping training tensors untouched.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ def to_display_uint8_nhwc(
     images: ImageBatch,
     *,
     layout: Optional[str] = None,
+    value_range: str = "auto",
 ) -> np.ndarray:
     """Convert `[B, 3, H, W]` or `[B, H, W, 3]` float/uint8 batch to RGB `uint8` `[B, H, W, 3]`.
 
@@ -64,10 +65,13 @@ def to_display_uint8_nhwc(
         return np.ascontiguousarray(arr)
 
     arr_f = arr.astype(np.float32, copy=False)
-    if arr_f.size > 0 and float(arr_f.max()) <= 1.0 + 1e-4 and float(arr_f.min()) >= -1e-4:
+    mode = value_range.lower()
+    if mode == "unit" or (mode == "auto" and (arr_f.size == 0 or float(arr_f.max()) <= 2.0)):
         arr_f = np.clip(arr_f, 0.0, 1.0) * 255.0
-    else:
+    elif mode in ("uint8", "255", "auto"):
         arr_f = np.clip(arr_f, 0.0, 255.0)
+    else:
+        raise ValueError(f"Unsupported value_range {value_range!r}; use 'auto', 'unit', or '255'.")
     return np.ascontiguousarray(np.round(arr_f).astype(np.uint8))
 
 
@@ -80,7 +84,7 @@ def save_image_grid(
     captions: Optional[Sequence[str]] = None,
     layout: Optional[str] = None,
 ) -> Path:
-    """Save a batch of images (e.g. 64 unconditional prior samples) as a clean grid PNG."""
+    """Save a batch of images as a clean grid PNG."""
     imgs = to_display_uint8_nhwc(images, layout=layout)
     n = len(imgs)
     if n == 0:
@@ -116,6 +120,49 @@ def save_image_grid(
     return out
 
 
+def save_real_image_grid(
+    images: ImageBatch,
+    labels: Union[np.ndarray, torch.Tensor],
+    output_path: PathLike,
+    *,
+    nrow: int = 5,
+    class_mapping: Optional[ClassMapping] = None,
+    title: str = "Real Image Batch (Team T01)",
+    layout: Optional[str] = None,
+) -> Path:
+    """Save a real-image grid with `<label>: <class_name>` captions."""
+    lbls = labels.detach().cpu().numpy() if isinstance(labels, torch.Tensor) else np.asarray(labels)
+    mapping = class_mapping or load_class_mapping()
+    captions = [f"{int(y)}: {mapping.label_to_name[int(y)]}" for y in lbls]
+    return save_image_grid(
+        images,
+        output_path,
+        nrow=nrow,
+        title=title,
+        captions=captions,
+        layout=layout,
+    )
+
+
+def save_prior_sample_grid(
+    images: ImageBatch,
+    output_path: PathLike,
+    *,
+    nrow: int = 8,
+    title: str = "Prior Samples (z ~ N(0, I))",
+    layout: Optional[str] = None,
+) -> Path:
+    """Save an unconditional prior-sample grid PNG."""
+    return save_image_grid(
+        images,
+        output_path,
+        nrow=nrow,
+        title=title,
+        captions=None,
+        layout=layout,
+    )
+
+
 def save_class_conditional_grid(
     images: ImageBatch,
     labels: Union[np.ndarray, torch.Tensor],
@@ -123,10 +170,10 @@ def save_class_conditional_grid(
     *,
     samples_per_class: int = 8,
     class_mapping: Optional[ClassMapping] = None,
-    title: str = "Class-Conditional Generated Samples",
+    title: str = "Labelled Class Grid (Team T01)",
     layout: Optional[str] = None,
 ) -> Path:
-    """Save a 10-row grid with each row annotated by `<label>: <class_name>`."""
+    """Save a 10-row labelled class grid with each row annotated `<label>: <class_name>`."""
     imgs = to_display_uint8_nhwc(images, layout=layout)
     lbls = labels.detach().cpu().numpy() if isinstance(labels, torch.Tensor) else np.asarray(labels)
     mapping = class_mapping or load_class_mapping()
@@ -170,30 +217,37 @@ def save_class_conditional_grid(
     return out
 
 
-def save_reconstruction_comparison_grid(
+def save_reconstruction_grid(
     originals: ImageBatch,
-    vae_recons: ImageBatch,
-    vae_gan_recons: ImageBatch,
+    reconstructions: ImageBatch,
     output_path: PathLike,
     *,
+    extra_reconstructions: Optional[ImageBatch] = None,
+    row_labels: Optional[Sequence[str]] = None,
     column_labels: Optional[Sequence[str]] = None,
-    title: str = "VAL Reconstructions: Original vs. VAE vs. VAE-GAN",
+    title: str = "VAL Reconstructions: Original vs. Reconstruction",
     layout: Optional[str] = None,
 ) -> Path:
-    """Save 3-row side-by-side comparison grid on the exact same VAL images."""
+    """Save 2-row (Original vs. Recon) or 3-row (Original vs. Model A vs. Model B) comparison grid."""
     orig = to_display_uint8_nhwc(originals, layout=layout)
-    rec_vae = to_display_uint8_nhwc(vae_recons, layout=layout)
-    rec_gan = to_display_uint8_nhwc(vae_gan_recons, layout=layout)
+    rec_a = to_display_uint8_nhwc(reconstructions, layout=layout)
+    rows_data = [orig, rec_a]
+    default_names = ["Original", "VAE Recon"]
+
+    if extra_reconstructions is not None:
+        rec_b = to_display_uint8_nhwc(extra_reconstructions, layout=layout)
+        rows_data.append(rec_b)
+        default_names = ["Original", "M1 VAE", "M2 VAE-GAN"]
 
     n = len(orig)
-    if len(rec_vae) != n or len(rec_gan) != n:
-        raise ValueError("originals, vae_recons, and vae_gan_recons must have equal batch size.")
+    if any(len(r) != n for r in rows_data):
+        raise ValueError("All reconstruction grid image rows must have equal batch size.")
 
-    fig, axes = plt.subplots(3, n, figsize=(1.6 * n, 5.2), squeeze=False)
-    row_names = ("Original", "M1 VAE", "M2 VAE-GAN")
-    rows_data = (orig, rec_vae, rec_gan)
+    names = list(row_labels) if row_labels is not None else default_names
+    n_rows = len(rows_data)
+    fig, axes = plt.subplots(n_rows, n, figsize=(1.6 * n, 1.8 * n_rows), squeeze=False)
 
-    for r_idx, (r_name, r_imgs) in enumerate(zip(row_names, rows_data)):
+    for r_idx, (r_name, r_imgs) in enumerate(zip(names, rows_data)):
         for c_idx in range(n):
             ax = axes[r_idx, c_idx]
             ax.imshow(r_imgs[c_idx])
