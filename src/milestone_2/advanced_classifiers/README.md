@@ -34,3 +34,52 @@ All models expose `model_config()` for reproducible reconstruction. Run shape an
 ```powershell
 python -m pytest tests/milestone_2/test_advanced_classifiers.py -q
 ```
+
+## Shared training and selection
+
+The advanced-model runs use the shared Milestone 1 image loader, augmentation, step-budget trainer,
+VAL macro-F1 early stopping, and run/checkpoint logging. After placing the canonical arrays and
+split files in the repository's `data/` directories, run all three models sequentially:
+
+```powershell
+python -m src.milestone_2.advanced_classifiers.train --model all
+```
+
+The command writes a run JSON and resumable checkpoint for each model. Once all three runs are
+complete, select the model with the highest VAL macro-F1 and write its comparison table and frozen
+configuration:
+
+```powershell
+python -m src.milestone_2.advanced_classifiers.analysis
+```
+
+Do not evaluate TEST during model selection. Keep checkpoint files outside GitHub and retain their
+SHA-256 hashes in the generated comparison and frozen configuration.
+
+On Google Colab, clone the working branch, install `requirements.txt`, put the canonical arrays and
+shared split files in the expected `data/` directories, and mount Drive for persistent outputs. The
+split-index files are included in the repository; copy `images_uint8.npy` and `labels.npy` from Drive
+to `data/processed/`. For example:
+
+```python
+!git clone -b member-4/advanced-classifiers-optimizer-study https://github.com/minamagdysalama2-cpu/CSE473-Computational-Intelligence-.git
+%cd CSE473-Computational-Intelligence-
+!pip install -r requirements.txt
+```
+
+```python
+from google.colab import drive
+drive.mount("/content/drive")
+```
+
+```bash
+python -m src.milestone_2.advanced_classifiers.train \
+  --model all \
+  --device cuda \
+  --checkpoint-dir /content/drive/MyDrive/CSE473/checkpoints/advanced_classifiers \
+  --runs-dir /content/drive/MyDrive/CSE473/results/runs
+python -m src.milestone_2.advanced_classifiers.analysis \
+  --runs-dir /content/drive/MyDrive/CSE473/results/runs \
+  --tables-dir /content/drive/MyDrive/CSE473/results/tables \
+  --frozen-config /content/drive/MyDrive/CSE473/configs/selected_classifier.yaml
+```
