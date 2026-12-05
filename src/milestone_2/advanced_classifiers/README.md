@@ -1,7 +1,6 @@
 # Advanced classifiers
 
-`models.py` contains the Milestone 2 classifiers. The first implemented architecture is
-`ResidualCNN`, a from-scratch residual convolutional network for Team T01 images.
+`models.py` contains the Milestone 2 classifiers implemented from scratch for Team T01 images.
 
 ## ResidualCNN
 
@@ -12,12 +11,19 @@
 - Head: global average pooling followed by a linear layer with ten logits.
 - Initialization: random Kaiming initialization; no pretrained weights are loaded.
 
-`ResidualCNN.model_config()` returns the settings needed to recreate the architecture.
-Run its shape and gradient checks with:
+## EfficientCNN
+
+- MobileNetV2-style inverted residual blocks with depthwise 3x3 convolutions and linear pointwise projections.
+- The stem preserves the 64x64 input resolution; later stages downsample with stride 2.
+- `width_multiplier` scales channel counts; default is 1.0.
+- Global average pooling and a dropout-plus-linear ten-logit head.
+- Random Kaiming initialization; no pretrained weights are loaded.
+- Based on Sandler et al., “MobileNetV2: Inverted Residuals and Linear Bottlenecks,” CVPR 2018, https://arxiv.org/abs/1801.04381.
+
+Both models expose `model_config()` for reproducible reconstruction. Run shape and gradient checks with:
 
 ```powershell
 python -m pytest tests/milestone_2/test_advanced_classifiers.py -q
 ```
 
-Efficient CNN and Vision Transformer architectures will be added in their respective
-implementation steps.
+The Vision Transformer will be added in its implementation step.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any, Sequence
 
 import torch
@@ -135,4 +136,185 @@ class ResidualCNN(nn.Module):
             "stem_channels": self.stem_channels,
             "stage_channels": list(self.stage_channels),
             "blocks_per_stage": list(self.blocks_per_stage),
+        }
+
+
+def _make_divisible(value: float, divisor: int = 8) -> int:
+    rounded = max(divisor, int(value + divisor / 2) // divisor * divisor)
+    if rounded < 0.9 * value:
+        rounded += divisor
+    return rounded
+
+
+class _ConvBNReLU(nn.Sequential):
+    def __init__(
+        self,
+        in_channels: int,
+        out_channels: int,
+        *,
+        kernel_size: int,
+        stride: int = 1,
+        groups: int = 1,
+        activation: bool = True,
+    ) -> None:
+        padding = (kernel_size - 1) // 2
+        layers: list[nn.Module] = [
+            nn.Conv2d(
+                in_channels,
+                out_channels,
+                kernel_size,
+                stride=stride,
+                padding=padding,
+                groups=groups,
+                bias=False,
+            ),
+            nn.BatchNorm2d(out_channels),
+        ]
+        if activation:
+            layers.append(nn.ReLU6(inplace=True))
+        super().__init__(*layers)
+
+
+class _InvertedResidual(nn.Module):
+    def __init__(
+        self,
+        in_channels: int,
+        out_channels: int,
+        *,
+        stride: int,
+        expansion_ratio: int,
+    ) -> None:
+        super().__init__()
+        hidden_channels = in_channels * expansion_ratio
+        layers: list[nn.Module] = []
+        if expansion_ratio != 1:
+            layers.append(
+                _ConvBNReLU(
+                    in_channels,
+                    hidden_channels,
+                    kernel_size=1,
+                )
+            )
+        layers.append(
+            _ConvBNReLU(
+                hidden_channels,
+                hidden_channels,
+                kernel_size=3,
+                stride=stride,
+                groups=hidden_channels,
+            )
+        )
+        layers.append(
+            _ConvBNReLU(
+                hidden_channels,
+                out_channels,
+                kernel_size=1,
+                activation=False,
+            )
+        )
+        self.block = nn.Sequential(*layers)
+        self.use_residual = stride == 1 and in_channels == out_channels
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        output = self.block(x)
+        return x + output if self.use_residual else output
+
+
+class EfficientCNN(nn.Module):
+    """MobileNetV2-style classifier using inverted residuals and depthwise convolutions.
+
+    This compact variant preserves the 64x64 input resolution in its stem and is initialized
+    from scratch. Width can be scaled with ``width_multiplier`` for controlled experiments.
+    """
+
+    _STAGE_SETTINGS = (
+        (1, 16, 1, 1),
+        (6, 24, 2, 2),
+        (6, 32, 3, 2),
+        (6, 64, 4, 2),
+        (6, 96, 3, 1),
+    )
+
+    def __init__(
+        self,
+        *,
+        num_classes: int = NUM_CLASSES,
+        in_channels: int = NUM_CHANNELS,
+        width_multiplier: float = 1.0,
+        dropout: float = 0.2,
+    ) -> None:
+        super().__init__()
+        self.num_classes = int(num_classes)
+        self.in_channels = int(in_channels)
+        self.width_multiplier = float(width_multiplier)
+        self.dropout_p = float(dropout)
+
+        if self.num_classes <= 1:
+            raise ValueError(f"num_classes must be greater than 1, got {self.num_classes}.")
+        if self.in_channels <= 0:
+            raise ValueError(f"in_channels must be positive, got {self.in_channels}.")
+        if not math.isfinite(self.width_multiplier) or self.width_multiplier <= 0.0:
+            raise ValueError(
+                f"width_multiplier must be finite and positive, got {self.width_multiplier}."
+            )
+        if not math.isfinite(self.dropout_p) or not 0.0 <= self.dropout_p < 1.0:
+            raise ValueError(f"dropout must be in [0, 1), got {self.dropout_p}.")
+
+        stem_channels = _make_divisible(32 * self.width_multiplier)
+        self.stem = _ConvBNReLU(
+            self.in_channels,
+            stem_channels,
+            kernel_size=3,
+        )
+
+        blocks: list[nn.Module] = []
+        current_channels = stem_channels
+        for expansion_ratio, base_channels, repeats, first_stride in self._STAGE_SETTINGS:
+            out_channels = _make_divisible(base_channels * self.width_multiplier)
+            for block_index in range(repeats):
+                stride = first_stride if block_index == 0 else 1
+                blocks.append(
+                    _InvertedResidual(
+                        current_channels,
+                        out_channels,
+                        stride=stride,
+                        expansion_ratio=expansion_ratio,
+                    )
+                )
+                current_channels = out_channels
+
+        head_channels = _make_divisible(128 * self.width_multiplier)
+        self.features = nn.Sequential(*blocks)
+        self.head = _ConvBNReLU(current_channels, head_channels, kernel_size=1)
+        self.pool = nn.AdaptiveAvgPool2d((1, 1))
+        self.classifier = nn.Sequential(
+            nn.Dropout(p=self.dropout_p),
+            nn.Linear(head_channels, self.num_classes),
+        )
+        self._initialize_weights()
+
+    def _initialize_weights(self) -> None:
+        for module in self.modules():
+            if isinstance(module, nn.Conv2d):
+                nn.init.kaiming_normal_(module.weight, mode="fan_out", nonlinearity="relu")
+            elif isinstance(module, nn.BatchNorm2d):
+                nn.init.ones_(module.weight)
+                nn.init.zeros_(module.bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.stem(x)
+        x = self.features(x)
+        x = self.head(x)
+        x = self.pool(x)
+        return self.classifier(torch.flatten(x, start_dim=1))
+
+    def model_config(self) -> dict[str, Any]:
+        """Return the constructor settings needed to recreate this architecture."""
+        return {
+            "model_type": "efficient_cnn",
+            "family": "mobilenetv2_style",
+            "num_classes": self.num_classes,
+            "in_channels": self.in_channels,
+            "width_multiplier": self.width_multiplier,
+            "dropout": self.dropout_p,
         }
