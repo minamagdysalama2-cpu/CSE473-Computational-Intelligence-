@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 import torch
 from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
 
 from src.common.data_contracts import (
     ClassifierModelContract,
@@ -17,6 +18,7 @@ from src.common.data_contracts import (
     validate_loader_batch,
     validate_storage_array,
 )
+from src.common.metrics import count_parameters, evaluate_classifier_on_loader
 from src.common.utilities import compute_sha256, set_global_seed
 
 
@@ -87,6 +89,30 @@ def test_classifier_interface_and_logits_contract() -> None:
     non_finite_logits[0, 0] = float("nan")
     with pytest.raises(ValueError, match="finite"):
         validate_classifier_logits(non_finite_logits, batch_size=4)
+
+
+def test_classifier_resource_metrics() -> None:
+    model = _DummyClassifier()
+    expected_params = 10 * (3 * 64 * 64 + 1)
+    assert count_parameters(model) == {
+        "total_params": expected_params,
+        "trainable_params": expected_params,
+    }
+
+    images = torch.rand(4, 3, 64, 64, dtype=torch.float32)
+    labels = torch.tensor([0, 1, 2, 9], dtype=torch.int64)
+    loader = DataLoader(TensorDataset(images, labels), batch_size=2)
+
+    metrics = evaluate_classifier_on_loader(
+        model,
+        loader,
+        device=torch.device("cpu"),
+        num_classes=10,
+    )
+    assert metrics["num_samples"] == 4
+    assert metrics["inference_time_sec"] > 0.0
+    assert metrics["inference_ms_per_image"] > 0.0
+    assert model.training
 
 
 def test_vae_interface_contract_with_batch_of_four() -> None:
