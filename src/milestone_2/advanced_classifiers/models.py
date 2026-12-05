@@ -318,3 +318,167 @@ class EfficientCNN(nn.Module):
             "width_multiplier": self.width_multiplier,
             "dropout": self.dropout_p,
         }
+
+
+class _TransformerEncoderBlock(nn.Module):
+    def __init__(
+        self,
+        *,
+        embed_dim: int,
+        num_heads: int,
+        mlp_dim: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        self.norm1 = nn.LayerNorm(embed_dim)
+        self.attention = nn.MultiheadAttention(
+            embed_dim,
+            num_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.attention_dropout = nn.Dropout(dropout)
+        self.norm2 = nn.LayerNorm(embed_dim)
+        self.mlp = nn.Sequential(
+            nn.Linear(embed_dim, mlp_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(mlp_dim, embed_dim),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        normalized = self.norm1(x)
+        attended, _ = self.attention(
+            normalized,
+            normalized,
+            normalized,
+            need_weights=False,
+        )
+        x = x + self.attention_dropout(attended)
+        return x + self.mlp(self.norm2(x))
+
+
+class SmallViT(nn.Module):
+    """Small Vision Transformer for fixed-size 64x64 Team T01 images.
+
+    Images are embedded as non-overlapping patches, prepended with a learned class token,
+    and processed by pre-normalized Transformer encoder blocks.
+    """
+
+    def __init__(
+        self,
+        *,
+        image_size: int = 64,
+        patch_size: int = 8,
+        num_classes: int = NUM_CLASSES,
+        in_channels: int = NUM_CHANNELS,
+        embed_dim: int = 192,
+        depth: int = 6,
+        num_heads: int = 3,
+        mlp_ratio: float = 4.0,
+        dropout: float = 0.1,
+    ) -> None:
+        super().__init__()
+        self.image_size = int(image_size)
+        self.patch_size = int(patch_size)
+        self.num_classes = int(num_classes)
+        self.in_channels = int(in_channels)
+        self.embed_dim = int(embed_dim)
+        self.depth = int(depth)
+        self.num_heads = int(num_heads)
+        self.mlp_ratio = float(mlp_ratio)
+        self.dropout_p = float(dropout)
+
+        if self.image_size <= 0 or self.patch_size <= 0:
+            raise ValueError("image_size and patch_size must be positive.")
+        if self.image_size % self.patch_size != 0:
+            raise ValueError(
+                f"image_size ({self.image_size}) must be divisible by patch_size "
+                f"({self.patch_size})."
+            )
+        if self.num_classes <= 1 or self.in_channels <= 0:
+            raise ValueError("num_classes must exceed 1 and in_channels must be positive.")
+        if self.embed_dim <= 0 or self.depth <= 0 or self.num_heads <= 0:
+            raise ValueError("embed_dim, depth, and num_heads must be positive.")
+        if self.embed_dim % self.num_heads != 0:
+            raise ValueError(
+                f"embed_dim ({self.embed_dim}) must be divisible by num_heads "
+                f"({self.num_heads})."
+            )
+        if not math.isfinite(self.mlp_ratio) or self.mlp_ratio <= 0.0:
+            raise ValueError(f"mlp_ratio must be finite and positive, got {self.mlp_ratio}.")
+        if int(self.embed_dim * self.mlp_ratio) <= 0:
+            raise ValueError("mlp_ratio produces an empty Transformer MLP dimension.")
+        if not math.isfinite(self.dropout_p) or not 0.0 <= self.dropout_p < 1.0:
+            raise ValueError(f"dropout must be in [0, 1), got {self.dropout_p}.")
+
+        patches_per_side = self.image_size // self.patch_size
+        self.num_patches = patches_per_side * patches_per_side
+        self.patch_embedding = nn.Conv2d(
+            self.in_channels,
+            self.embed_dim,
+            kernel_size=self.patch_size,
+            stride=self.patch_size,
+        )
+        self.class_token = nn.Parameter(torch.zeros(1, 1, self.embed_dim))
+        self.position_embedding = nn.Parameter(
+            torch.zeros(1, self.num_patches + 1, self.embed_dim)
+        )
+        self.embedding_dropout = nn.Dropout(self.dropout_p)
+        mlp_dim = int(self.embed_dim * self.mlp_ratio)
+        self.blocks = nn.Sequential(
+            *(
+                _TransformerEncoderBlock(
+                    embed_dim=self.embed_dim,
+                    num_heads=self.num_heads,
+                    mlp_dim=mlp_dim,
+                    dropout=self.dropout_p,
+                )
+                for _ in range(self.depth)
+            )
+        )
+        self.norm = nn.LayerNorm(self.embed_dim)
+        self.classifier = nn.Linear(self.embed_dim, self.num_classes)
+        self._initialize_weights()
+
+    def _initialize_weights(self) -> None:
+        nn.init.trunc_normal_(self.class_token, std=0.02)
+        nn.init.trunc_normal_(self.position_embedding, std=0.02)
+        for module in self.modules():
+            if isinstance(module, (nn.Linear, nn.Conv2d)):
+                nn.init.trunc_normal_(module.weight, std=0.02)
+                if module.bias is not None:
+                    nn.init.zeros_(module.bias)
+            elif isinstance(module, nn.LayerNorm):
+                nn.init.ones_(module.weight)
+                nn.init.zeros_(module.bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        expected_shape = (self.in_channels, self.image_size, self.image_size)
+        if x.ndim != 4 or tuple(x.shape[1:]) != expected_shape:
+            raise ValueError(
+                f"Expected input shape [B, {expected_shape[0]}, {expected_shape[1]}, "
+                f"{expected_shape[2]}], got {tuple(x.shape)}."
+            )
+        patches = self.patch_embedding(x).flatten(start_dim=2).transpose(1, 2)
+        class_tokens = self.class_token.expand(x.shape[0], -1, -1)
+        tokens = torch.cat((class_tokens, patches), dim=1)
+        tokens = self.embedding_dropout(tokens + self.position_embedding)
+        tokens = self.norm(self.blocks(tokens))
+        return self.classifier(tokens[:, 0])
+
+    def model_config(self) -> dict[str, Any]:
+        """Return the constructor settings needed to recreate this architecture."""
+        return {
+            "model_type": "small_vit",
+            "image_size": self.image_size,
+            "patch_size": self.patch_size,
+            "num_classes": self.num_classes,
+            "in_channels": self.in_channels,
+            "embed_dim": self.embed_dim,
+            "depth": self.depth,
+            "num_heads": self.num_heads,
+            "mlp_ratio": self.mlp_ratio,
+            "dropout": self.dropout_p,
+        }
