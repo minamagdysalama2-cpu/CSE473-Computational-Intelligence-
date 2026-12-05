@@ -77,6 +77,15 @@ class VAEModelContract(Protocol):
         ...
 
 
+@runtime_checkable
+class ClassifierModelContract(Protocol):
+    """Shared image-classifier interface for ten-class Team T01 experiments."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Classify NCHW float32 images in [0, 1] -> ten unnormalized class logits."""
+        ...
+
+
 def validate_storage_array(
     images: np.ndarray,
     labels: np.ndarray,
@@ -167,3 +176,23 @@ def validate_loader_batch(
             raise ValueError(
                 f"Expected labels in [0, {num_classes - 1}], got [{min_l}, {max_l}]"
             )
+
+
+def validate_classifier_logits(
+    logits: torch.Tensor,
+    *,
+    batch_size: int,
+    num_classes: int = NUM_CLASSES,
+) -> None:
+    """Validate classifier output shape, floating dtype, and finite values."""
+    if not isinstance(logits, torch.Tensor):
+        raise TypeError(f"Classifier logits must be a torch.Tensor, got {type(logits).__name__}.")
+    expected_shape = (batch_size, num_classes)
+    if tuple(logits.shape) != expected_shape:
+        raise ValueError(
+            f"Expected classifier logits shape {expected_shape}, got {tuple(logits.shape)}."
+        )
+    if not logits.is_floating_point():
+        raise ValueError(f"Classifier logits must have a floating dtype, got {logits.dtype}.")
+    if not bool(torch.isfinite(logits).all().item()):
+        raise ValueError("Classifier logits must contain only finite values.")
