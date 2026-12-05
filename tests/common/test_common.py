@@ -11,7 +11,9 @@ import torch
 from torch import nn
 
 from src.common.data_contracts import (
+    ClassifierModelContract,
     VAEModelContract,
+    validate_classifier_logits,
     validate_loader_batch,
     validate_storage_array,
 )
@@ -42,6 +44,15 @@ class _DummyVAE(nn.Module):
         return recon, mu, logvar
 
 
+class _DummyClassifier(nn.Module):
+    def __init__(self) -> None:
+        super().__init__()
+        self.head = nn.Linear(3 * 64 * 64, 10)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.head(x.flatten(1))
+
+
 def test_storage_and_loader_contracts() -> None:
     images = np.zeros((4, 64, 64, 3), dtype=np.uint8)
     labels = np.array([0, 1, 5, 9], dtype=np.int64)
@@ -59,6 +70,23 @@ def test_storage_and_loader_contracts() -> None:
 
     with pytest.raises(ValueError, match="in \\[0, 1\\]"):
         validate_loader_batch(batch_x * 2.0, batch_y)
+
+
+def test_classifier_interface_and_logits_contract() -> None:
+    model = _DummyClassifier()
+    assert isinstance(model, ClassifierModelContract)
+
+    logits = model(torch.rand(4, 3, 64, 64, dtype=torch.float32))
+    assert logits.shape == (4, 10)
+    validate_classifier_logits(logits, batch_size=4)
+
+    with pytest.raises(ValueError, match="logits shape"):
+        validate_classifier_logits(torch.rand(4, 9), batch_size=4)
+
+    non_finite_logits = torch.rand(4, 10)
+    non_finite_logits[0, 0] = float("nan")
+    with pytest.raises(ValueError, match="finite"):
+        validate_classifier_logits(non_finite_logits, batch_size=4)
 
 
 def test_vae_interface_contract_with_batch_of_four() -> None:
