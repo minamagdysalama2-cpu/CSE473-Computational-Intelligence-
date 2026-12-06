@@ -35,7 +35,11 @@ AUTHOR_ALIASES = {
     "Mina Magdy Salama 2200208": "Mina Magdy Salama (Member 1)",
     "Belal": "Belal Nasr (Member 2)",
     "Abanoub Medhat": "Abanoub Medhat (Member 3)",
+    "Remon Hanna": "Remon Hanna (Member 4)",
 }
+
+CODE_EXTENSIONS = {".py", ".sh", ".yaml", ".yml", ".toml", ".cfg", ".ini"}
+NOTEBOOK_EXTENSIONS = {".ipynb"}
 
 COAUTHOR_PATTERN = re.compile(r"Co-authored-by:\s*([^<\n]+?)\s*<([^>\n]+)>", re.IGNORECASE)
 
@@ -250,11 +254,20 @@ def draw_architecture_diagram(output_path: Path) -> Path:
     return output_path
 
 
+def _classify_path(path_str: str) -> str:
+    ext = Path(path_str.strip()).suffix.lower()
+    if ext in CODE_EXTENSIONS:
+        return "code"
+    if ext in NOTEBOOK_EXTENSIONS:
+        return "notebook"
+    return "other"
+
+
 def generate_git_contribution_assets(
     figure_path: Path,
     csv_path: Path,
 ) -> dict[str, dict[str, int]]:
-    """Parse `git log --no-merges` on HEAD and generate contribution CSV + bar/timeline plot."""
+    """Parse `git log --no-merges` on HEAD and generate full contribution CSV + weekly chart."""
     raw = subprocess.check_output(
         [
             "git",
@@ -272,7 +285,8 @@ def generate_git_contribution_assets(
 
     commits_by_author: Counter[str] = Counter()
     coauthored_by: Counter[str] = Counter()
-    commits_by_date: defaultdict[str, Counter[str]] = defaultdict(Counter)
+    dates_by_author: defaultdict[str, set[str]] = defaultdict(set)
+    commits_by_week: defaultdict[str, Counter[str]] = defaultdict(Counter)
     first_date: dict[str, str] = {}
     last_date: dict[str, str] = {}
 
@@ -287,7 +301,11 @@ def generate_git_contribution_assets(
         _sha, raw_name, _email, date_str = header[0], header[1], header[2], header[3]
         author = _canonical_author(raw_name)
         commits_by_author[author] += 1
-        commits_by_date[date_str][author] += 1
+        dates_by_author[author].add(date_str)
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        iso_year, iso_week, _ = dt.isocalendar()
+        week_label = f"{iso_year}-W{iso_week:02d}"
+        commits_by_week[week_label][author] += 1
         if author not in first_date or date_str < first_date[author]:
             first_date[author] = date_str
         if author not in last_date or date_str > last_date[author]:
@@ -295,11 +313,15 @@ def generate_git_contribution_assets(
 
         body = "\n".join(lines[1:])
         for match in COAUTHOR_PATTERN.finditer(body):
-            co_name = _canonical_author(match.group(1))
+            raw_co_name = match.group(1).strip()
+            raw_co_email = match.group(2).strip().lower()
+            if "copilot" in raw_co_name.lower() or "[bot]" in raw_co_name.lower() or "copilot" in raw_co_email:
+                continue
+            co_name = _canonical_author(raw_co_name)
             if co_name != author:
                 coauthored_by[co_name] += 1
 
-    # Line stats per canonical author via numstat
+    # Split numstat counts by course-brief category: code vs notebooks vs other files
     numstat_raw = subprocess.check_output(
         ["git", "log", "--no-merges", "--format=<<<A>>>%an", "--numstat", "HEAD"],
         cwd=str(REPO_ROOT),
@@ -307,17 +329,21 @@ def generate_git_contribution_assets(
         encoding="utf-8",
         errors="replace",
     )
-    added_by_author: Counter[str] = Counter()
-    deleted_by_author: Counter[str] = Counter()
+    stats_by_author: defaultdict[str, Counter[str]] = defaultdict(Counter)
+    files_by_author: defaultdict[str, Counter[str]] = defaultdict(Counter)
     cur_author = ""
     for line in numstat_raw.splitlines():
         if line.startswith("<<<A>>>"):
             cur_author = _canonical_author(line[len("<<<A>>>") :])
             continue
         parts = line.split("\t")
-        if len(parts) == 3 and cur_author and parts[0].isdigit() and parts[1].isdigit():
-            added_by_author[cur_author] += int(parts[0])
-            deleted_by_author[cur_author] += int(parts[1])
+        if len(parts) == 3 and cur_author:
+            add_s, del_s, file_path = parts[0], parts[1], parts[2]
+            cat = _classify_path(file_path)
+            files_by_author[cur_author][file_path] += 1
+            if add_s.isdigit() and del_s.isdigit():
+                stats_by_author[cur_author][f"{cat}_added"] += int(add_s)
+                stats_by_author[cur_author][f"{cat}_deleted"] += int(del_s)
 
     all_authors = sorted(
         set(commits_by_author.keys()) | set(coauthored_by.keys()),
@@ -333,20 +359,48 @@ def generate_git_contribution_assets(
                 "contributor",
                 "direct_commits",
                 "coauthored_commits",
-                "lines_added",
-                "lines_deleted",
+                "active_days",
+                "code_lines_added",
+                "code_lines_deleted",
+                "notebook_lines_added",
+                "notebook_lines_deleted",
+                "other_lines_added",
+                "other_lines_deleted",
+                "main_files",
                 "first_commit_date",
                 "last_commit_date",
             ],
         )
         writer.writeheader()
         for a in all_authors:
+            top_areas = []
+            for p_str, _ in files_by_author[a].most_common():
+                area = "/".join(Path(p_str).parts[:3]) if len(Path(p_str).parts) >= 3 else p_str
+                if (
+                    area not in top_areas
+                    and "m3_github_results" not in area
+                    and "milestone_2" not in area
+                    and not area.startswith("src/milestone_1/")
+                ) or (
+                    area.startswith("src/milestone_1/") and area not in top_areas
+                ):
+                    if "m3_github_results" not in area and "milestone_2" not in area:
+                        top_areas.append(area)
+                if len(top_areas) >= 5:
+                    break
+            st = stats_by_author[a]
             row = {
                 "contributor": a,
                 "direct_commits": commits_by_author[a],
                 "coauthored_commits": coauthored_by[a],
-                "lines_added": added_by_author[a],
-                "lines_deleted": deleted_by_author[a],
+                "active_days": len(dates_by_author[a]),
+                "code_lines_added": st["code_added"],
+                "code_lines_deleted": st["code_deleted"],
+                "notebook_lines_added": st["notebook_added"],
+                "notebook_lines_deleted": st["notebook_deleted"],
+                "other_lines_added": st["other_added"],
+                "other_lines_deleted": st["other_deleted"],
+                "main_files": "; ".join(top_areas),
                 "first_commit_date": first_date.get(a, ""),
                 "last_commit_date": last_date.get(a, ""),
             }
@@ -354,10 +408,13 @@ def generate_git_contribution_assets(
             summary[a] = {
                 "direct_commits": commits_by_author[a],
                 "coauthored_commits": coauthored_by[a],
+                "active_days": len(dates_by_author[a]),
+                "code_added": st["code_added"],
+                "code_deleted": st["code_deleted"],
             }
 
-    # Plot 2-panel chart: commits by contributor + daily/weekly activity
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8))
+    # Plot 2-panel chart: commits by contributor + weekly commits per member
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.0))
 
     y_pos = np.arange(len(all_authors))
     direct_vals = [commits_by_author[a] for a in all_authors]
@@ -373,27 +430,45 @@ def generate_git_contribution_assets(
     axes[0].legend(loc="lower right")
     axes[0].grid(axis="x", alpha=0.3)
     max_total = max([d + c for d, c in zip(direct_vals, co_vals)], default=1)
-    axes[0].set_xlim(0, max_total * 1.25)
+    axes[0].set_xlim(0, max_total * 1.28)
     for idx, (d_v, c_v) in enumerate(zip(direct_vals, co_vals)):
         lbl = f"{d_v}" + (f" (+{c_v} co-auth)" if c_v > 0 else "")
         axes[0].text(d_v + c_v + 0.35, idx, lbl, va="center", fontsize=8.5, fontweight="bold")
 
-    dates_sorted = sorted(commits_by_date.keys())
-    x_pos = np.arange(len(dates_sorted))
-    bottom = np.zeros(len(dates_sorted), dtype=float)
-    palette = ["#2B6CB0", "#2F855A", "#DD6B20", "#805AD5", "#D53F8C"]
+    weeks_sorted = sorted(commits_by_week.keys())
+    x_pos = np.arange(len(weeks_sorted))
+    palette = ["#2B6CB0", "#805AD5", "#2F855A", "#DD6B20", "#D53F8C"]
+    n_auth = max(1, len(all_authors))
+    width = min(0.18, 0.72 / n_auth)
+    max_week_val = 1
     for i, a in enumerate(all_authors):
-        vals = np.array([commits_by_date[d][a] for d in dates_sorted], dtype=float)
-        if vals.sum() == 0:
-            continue
-        axes[1].bar(x_pos, vals, bottom=bottom, color=palette[i % len(palette)], label=a)
-        bottom += vals
+        vals = [commits_by_week[w][a] for w in weeks_sorted]
+        max_week_val = max(max_week_val, max(vals, default=0))
+        offset = (i - (n_auth - 1) / 2.0) * width
+        bars = axes[1].bar(
+            x_pos + offset,
+            vals,
+            width=width * 0.92,
+            color=palette[i % len(palette)],
+            label=a,
+        )
+        for bar, v in zip(bars, vals):
+            if v > 0:
+                axes[1].text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    v + 0.25,
+                    str(v),
+                    ha="center",
+                    va="bottom",
+                    fontsize=8,
+                    fontweight="bold",
+                )
 
     axes[1].set_xticks(x_pos)
-    axes[1].set_xticklabels(dates_sorted, rotation=25, ha="right", fontsize=8.5)
-    axes[1].set_ylim(0, float(bottom.max()) + 1.5 if len(bottom) else 5.0)
+    axes[1].set_xticklabels(weeks_sorted, fontsize=9.5, fontweight="bold")
+    axes[1].set_ylim(0, max_week_val + 2.5)
     axes[1].set_ylabel("Non-Merge Commits")
-    axes[1].set_title("Commit Activity Timeline (Milestone 1)")
+    axes[1].set_title("Weekly Commits per Member (ISO Week)")
     axes[1].legend(fontsize=8)
     axes[1].grid(axis="y", alpha=0.3)
 
