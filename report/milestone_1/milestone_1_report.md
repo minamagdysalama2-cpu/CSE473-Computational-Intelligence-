@@ -1,13 +1,30 @@
-# CSE473 Computational Intelligence — Milestone 1 Report
-## Learning ImageNet Representations with Variational Autoencoders and GANs
+<!-- COVER_START -->
+![Faculty of Engineering, Ain Shams University](asu_eng_logo.png)
 
-**Institution:** Ain Shams University — Faculty of Engineering  
-**Course:** CSE473 Computational Intelligence (Fall 2026)  
-**Team:** Team T01  
-**Milestone:** Milestone 1 — Dataset Pipeline, Convolutional VAE, Latent Space Analysis & Encoder-Based Classification  
-**Framework:** PyTorch (all modules, training loops, evaluation, and tests)
+# Learning ImageNet Representations with Variational Autoencoders and GANs
 
----
+## Milestone 1 Report
+
+**Course:** CSE473 Computational Intelligence (Fall 2026)
+
+**Instructor:** Dr. Hossam Abdelmunim
+
+**Team:** Team 10 (Team T01)
+
+<!-- COVER_END -->
+
+<!-- PAGE_BREAK -->
+
+## Team Members & Executed Tasks Overview
+
+| # | Student ID | Student Name | Role | Executed Tasks (Milestone 1) |
+| :---: | :---: | :--- | :---: | :--- |
+| 1 | `2200208` | **Mina Magdy Salama Ibrahim** | Member 1 | Extracted the 10-class ILSVRC-2012 subset (`64×64` RGB), generated deterministic `seed=42` splits (`TRAIN`, `TRAIN_10%`, `VAL`, `TEST`), built dataset verification notebook (`00_dataset_check.ipynb`), dataset sample/split visualizations, and coordinated repo integration. |
+| 2 | `2200158` | **Belal Ahmed Nasr Mohammed** | Member 2 | Designed and trained the from-scratch `ConvVAE` (`model.py`, `losses.py`), executed the 6-run controlled $\beta$/dimension/warm-up ablation study (`01_vae_experiments.ipynb`), selected `vae_latent_128`, and ran `VAL` latent space analysis (`02_latent_analysis.ipynb`). |
+| 3 | `2200588` | **Abanoub Medhat Raouf** | Member 3 | Built and trained all 5 downstream classifiers (`LinearProbe`, `MLPProbe`, `finetuned_vae_encoder`, `supervised_baseline`, `pretrained_resnet18`), ran 100%-label evaluation and the 3-seed 10%-label efficiency study (`03_baseline_classification.ipynb`). |
+| 4 | `2200393` | **Remon Hanna Nage Ayad** | Member 4 | Built shared engineering contracts (`src/common/`), resumable SHA-256 checkpointing, JSON run-record logging, warm-up GPU inference benchmarking, decoder/grid interface utilities, and the automated `pytest` verification suite (`33/33` tests). |
+
+<!-- PAGE_BREAK -->
 
 ## 1. Executive Summary (One-Page Overview)
 
@@ -170,12 +187,6 @@ The agreed VAE decoder and downstream generation contract is documented in `docs
 
 ---
 
-## 7. AI-Tool Disclosure
-
-In accordance with CSE473 course policy, we disclose the use of AI coding assistants during Milestone 1 for boilerplate scaffolding, debugging PyTorch FP16 AMP `float32` loss casting, writing `pytest` unit tests, formatting Markdown/CSV tables, and polishing Matplotlib figure layouts. All experimental runs (ILSVRC-2012 subset construction, 6 controlled VAE GPU trainings, 14 classifier/label-efficiency GPU trainings, and `33 / 33` `pytest` checks) were executed genuinely on Kaggle/local hardware; zero metrics, plots, or run records were fabricated or altered.
-
----
-
-## 8. References
+## 7. References
 
 See [`docs/literature/README.md`](../../docs/literature/README.md) for full bibliographic entries (Russakovsky et al., 2015; Kingma & Welling, 2014; Higgins et al., 2017; Bowman et al., 2016; Burda et al., 2016; Odena et al., 2016; van der Maaten & Hinton, 2008; He et al., 2016; Loshchilov & Hutter, 2019; Elfwing et al., 2018; Paszke et al., 2019; Pedregosa et al., 2011).
