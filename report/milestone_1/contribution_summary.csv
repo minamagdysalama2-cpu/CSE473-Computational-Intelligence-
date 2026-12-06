@@ -1,0 +1,5 @@
+contributor,direct_commits,coauthored_commits,active_days,code_lines_added,code_lines_deleted,notebook_lines_added,notebook_lines_deleted,other_lines_added,other_lines_deleted,main_files,first_commit_date,last_commit_date
+Mina Magdy Salama (Member 1),22,0,5,8277,5184,900,518,19670,4996,members/member_1/milestone_1; members/member_2/milestone_1; README.md; results/checkpoints.csv; members/member_5/milestone_1,2026-11-25,2026-12-04
+Remon Hanna (Member 4),6,0,2,258,1,0,0,366,1,tests/common/test_common.py; members/member_4/milestone_1; src/common/metrics; docs/interfaces/architecture_template.md; docs/interfaces/classifier_interface.md,2026-12-05,2026-12-06
+Abanoub Medhat (Member 3),2,1,1,4014,3,240,6,15482,2,configs/milestone_1/classification.yaml; configs/milestone_1/label_efficiency.yaml; members/member_3/milestone_1; notebooks/milestone_1/03_baseline_classification.ipynb; results/predictions.md,2026-12-04,2026-12-04
+Belal Nasr (Member 2),1,1,1,2539,1,262,6,144,2,configs/milestone_1/vae.yaml; members/member_2/milestone_1; notebooks/milestone_1/01_vae_experiments.ipynb; notebooks/milestone_1/02_latent_analysis.ipynb; results/predictions.md,2026-12-03,2026-12-03

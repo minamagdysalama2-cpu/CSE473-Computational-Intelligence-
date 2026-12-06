@@ -331,7 +331,10 @@ The member-specific folders contain more detailed responsibilities, dependencies
 
 Read `SOFTWARE_REQUIREMENTS.txt` before installing anything.
 
-The starter configuration is **PyTorch-first** to keep the implementation consistent with the current member guides. The course brief permits either PyTorch or TensorFlow. The team must formally choose one framework before model implementation. Do not mix both frameworks in different modules.
+**Agreed Team T01 Framework & Verified Stack:**
+- **Deep Learning Framework:** **PyTorch** (all modules, models, dataloaders, and tests strictly PyTorch-only)
+- **Local Development / Test Environment (Verified):** Python `3.13.5`, PyTorch `2.15.0+cpu`, TorchVision `0.29.2+cpu`, NumPy `2.5.5`, scikit-learn `1.9.1`, Matplotlib `3.11.2`, pytest `9.2.0` (full snapshot in [`environment-lock.txt`](environment-lock.txt))
+- **GPU Training Environment (Verified):** Kaggle / Google Colab NVIDIA **Tesla T4** (`15 GB` VRAM, CUDA FP16 AMP with `float32` loss/KL accumulation); exact per-run versions and hardware are also logged in every `results/runs/*.json` record.
 
 ### Recommended Setup
 
