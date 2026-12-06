@@ -1,6 +1,7 @@
 """Shared evaluation metrics for CSE473 Team T01."""
 
 from src.common.metrics.classification_metrics import (
+    benchmark_classifier_inference,
     compute_classification_metrics,
     compute_confusion_matrix,
     count_parameters,
@@ -16,6 +17,7 @@ from src.common.metrics.vae_metrics import (
 
 __all__ = [
     "ReconLossType",
+    "benchmark_classifier_inference",
     "compute_active_units",
     "compute_classification_metrics",
     "compute_confusion_matrix",
