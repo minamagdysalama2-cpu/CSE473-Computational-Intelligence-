@@ -78,11 +78,11 @@ Implemented in `src/milestone_1/classification/` using Team T01's exact 10-class
 4. **`supervised_baseline` (`10,078,218` trainable params):** Identical `ConvVAEEncoder` + linear head initialized randomly (`lr = 5e-4`, AdamW + cosine decay).
 5. **`pretrained_resnet18` (`11,181,642` params):** ImageNet-1k pretrained `ResNet-18` (He et al., 2016), inputs bicubic-resized to `224×224` with ImageNet normalization (`lr = 1e-4`), treated strictly as an optimistic `TEST`-only reference.
 
-### 3.3 Member 4 Milestone 1 Classifier Infrastructure & Contracts
-Member 4 established the shared classification interface and resource-measurement contract across `docs/interfaces/classifier_interface.md`, `docs/interfaces/architecture_template.md`, `src/common/data_contracts/contracts.py` (`ClassifierModelContract`, `validate_classifier_logits`), `src/common/metrics/classification_metrics.py` (`benchmark_classifier_inference` with warm-up steps, CUDA synchronization, and reset peak-memory tracking), `tests/common/test_common.py`, and `members/member_4/milestone_1/README.md`, ensuring Milestone 1 baselines and future Milestone 2 models share identical `[B, 3, 64, 64] -> [B, 10]` contracts and timing methodology.
+### 3.3 Classifier Interface & Inference Benchmark Contract
+The shared classification interface and resource-measurement contract are defined across `docs/interfaces/classifier_interface.md`, `docs/interfaces/architecture_template.md`, `src/common/data_contracts/contracts.py` (`ClassifierModelContract`, `validate_classifier_logits`), and `src/common/metrics/classification_metrics.py` (`benchmark_classifier_inference` with warm-up steps, CUDA synchronization, and reset peak-memory tracking), ensuring all Milestone 1 baselines and downstream models share identical `[B, 3, 64, 64] -> [B, 10]` contracts and timing methodology.
 
-### 3.4 Member 5 Milestone 1 Preparation
-Member 5 documented the agreed VAE decoder and downstream generation contract (`docs/interfaces/generation_interface.md`), built the reusable layout-validated visualization helper (`src/milestone_1/evaluation/image_grids.py`), and froze the shared `VAL` comparison manifest (`results/milestone_1/val_comparison_manifest.json`) matching Member 2's exact 10 `VAL` indices and 5 cross-class pairs.
+### 3.4 Decoder Interface & Visualization Utilities
+The agreed VAE decoder and downstream generation contract is documented in `docs/interfaces/generation_interface.md`, paired with the reusable layout-validated visualization helper (`src/milestone_1/evaluation/image_grids.py`) and the frozen shared `VAL` comparison manifest (`results/milestone_1/val_comparison_manifest.json`) matching the exact 10 `VAL` indices and 5 cross-class pairs.
 
 ---
 
@@ -166,35 +166,16 @@ Member 5 documented the agreed VAE decoder and downstream generation contract (`
 1. **Resolution & Pixel-MSE Blurriness (`64×64`):** Summed pixel MSE averages over high-frequency textures (fur, wood carvings, translucent plastic folds), explaining both blurred VAE reconstructions and the `plastic bag` / `organ` confusion. Milestone 2's adversarial VAE-GAN directly tests whether a from-scratch discriminator sharpens visual structure and affects probe quality.
 2. **Single-Seed 100%-Label Runs:** Following the project compute budget, 100%-label models used one fixed seed (`42`), while 10%-label efficiency runs quantified seed variance across 3 seeds (`42, 123, 456`).
 3. **Pretrained Reference Caveat:** `pretrained_resnet18` (`96.80%`) saw ImageNet-1k images during pretraining and uses `224×224` resolution; it is strictly an upper reference and excluded from non-pretrained model selection.
-4. **Milestone 1 Completeness & Member Integration:** All five members' Milestone 1 responsibilities—canonical dataset & splits (Member 1), 6-run ConvVAE + latent analysis (Member 2), 5 baseline classifiers + 3-seed 10%-label efficiency study (Member 3), shared classifier interface, architecture template & warm-up inference benchmark (Member 4), and decoder interface, image-grid utilities & fixed `VAL` manifest (Member 5)—are integrated and tested on `main` ahead of Milestone 2.
+4. **Milestone 1 Completeness & Integration:** All Milestone 1 components—canonical dataset & splits, 6-run ConvVAE & latent analysis, 5 baseline classifiers & 3-seed 10%-label efficiency study, shared classifier interface & warm-up inference benchmark, and decoder interface, image-grid utilities & fixed `VAL` manifest—are integrated and verified with `33 / 33` automated `pytest` tests passing on `main`.
 
 ---
 
-## 7. Team Contribution Report (Generated from Git History)
+## 7. AI-Tool Disclosure
 
-Generated directly from `git log --no-merges` (full CSV breakdown in [`contribution_summary.csv`](contribution_summary.csv)) using:
-```bash
-python report/milestone_1/generate_report_assets.py
-```
-
-| Contributor | Role | Commits (Co-auth) | Active Days | Code Lines (+/-) | Notebooks (+/-) | Other Files (+/-) | Primary Milestone 1 Files & Ownership |
-|---|---|---:|---:|---:|---:|---:|---|
-| Mina Magdy Salama | Member 1 | 22 (0) | 5 | +8,277 / -5,184 | +900 / -518 | +19,670 / -4,996 | `src/milestone_1/data/`, `src/common/`, `configs/shared/`, Kaggle AMP/run support, repo integration & M5 M1 prep/docs |
-| Remon Hanna | Member 4 | 6 (0) | 2 | +258 / -1 | +0 / -0 | +366 / -1 | `docs/interfaces/{classifier_interface,architecture_template}.md`, `src/common/{data_contracts,metrics}/`, `tests/common/test_common.py`, `members/member_4/milestone_1/README.md` |
-| Abanoub Medhat | Member 3 | 2 (+1) | 1 | +4,014 / -3 | +240 / -6 | +15,482 / -2 | `src/milestone_1/classification/`, `configs/milestone_1/`, `notebooks/milestone_1/03_baseline_classification.ipynb`, Tables 1.3–1.4 & figures |
-| Belal Nasr | Member 2 | 1 (+1) | 1 | +2,539 / -1 | +262 / -6 | +144 / -2 | `src/milestone_1/{vae,latent_analysis}/`, `configs/milestone_1/vae.yaml`, `notebooks/milestone_1/{01,02}_*.ipynb`, Table 1.2 & VAE figures |
-| Member 5 | Member 5 | *(supported via M1 prep)* | — | *(included in integration)* | — | — | `docs/interfaces/generation_interface.md`, `src/milestone_1/evaluation/image_grids.py`, `results/milestone_1/val_comparison_manifest.json` |
-
-![Git Contribution Audit](../../results/figures/m1_git_contributions.png)
+In accordance with CSE473 course policy, we disclose the use of AI coding assistants during Milestone 1 for boilerplate scaffolding, debugging PyTorch FP16 AMP `float32` loss casting, writing `pytest` unit tests, formatting Markdown/CSV tables, and polishing Matplotlib figure layouts. All experimental runs (ILSVRC-2012 subset construction, 6 controlled VAE GPU trainings, 14 classifier/label-efficiency GPU trainings, and `33 / 33` `pytest` checks) were executed genuinely on Kaggle/local hardware; zero metrics, plots, or run records were fabricated or altered.
 
 ---
 
-## 8. AI-Tool Disclosure
-
-In accordance with CSE473 course policy, we disclose the use of AI coding assistants (Antigravity / LLM assistants and GitHub Copilot) during Milestone 1 for boilerplate scaffolding, debugging PyTorch FP16 AMP `float32` loss casting, writing `pytest` unit tests, formatting Markdown/CSV tables, and polishing Matplotlib figure layouts. All experimental runs (ILSVRC-2012 subset construction, 6 controlled VAE GPU trainings, 14 classifier/label-efficiency GPU trainings, and `33 / 33` `pytest` checks) were executed genuinely on Kaggle/local hardware; zero metrics, plots, or run records were fabricated or altered. All team members reviewed and verified the code and results.
-
----
-
-## 9. References
+## 8. References
 
 See [`docs/literature/README.md`](../../docs/literature/README.md) for full bibliographic entries (Russakovsky et al., 2015; Kingma & Welling, 2014; Higgins et al., 2017; Bowman et al., 2016; Burda et al., 2016; Odena et al., 2016; van der Maaten & Hinton, 2008; He et al., 2016; Loshchilov & Hutter, 2019; Elfwing et al., 2018; Paszke et al., 2019; Pedregosa et al., 2011).
