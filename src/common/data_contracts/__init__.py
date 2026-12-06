@@ -9,11 +9,13 @@ from src.common.data_contracts.contracts import (
     NUM_CHANNELS,
     NUM_CLASSES,
     STORAGE_SHAPE_PER_IMAGE,
+    ClassifierModelContract,
     ClassSpec,
     RejectedFileRecord,
     SampleRecord,
     SplitName,
     VAEModelContract,
+    validate_classifier_logits,
     validate_loader_batch,
     validate_storage_array,
 )
@@ -21,6 +23,7 @@ from src.common.data_contracts.contracts import (
 __all__ = [
     "ALLOWED_SPLITS",
     "AUGMENTATION_ALLOWED_SPLITS",
+    "ClassifierModelContract",
     "ClassSpec",
     "IMAGE_SIZE",
     "LOADER_SHAPE_PER_IMAGE",
@@ -32,6 +35,7 @@ __all__ = [
     "STORAGE_SHAPE_PER_IMAGE",
     "SplitName",
     "VAEModelContract",
+    "validate_classifier_logits",
     "validate_loader_batch",
     "validate_storage_array",
 ]
