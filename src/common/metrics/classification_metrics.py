@@ -25,6 +25,104 @@ def count_parameters(model: nn.Module) -> dict[str, int]:
     }
 
 
+def benchmark_classifier_inference(
+    model: nn.Module,
+    images: torch.Tensor,
+    *,
+    device: torch.device,
+    warmup_steps: int = 3,
+    measured_steps: int = 10,
+    use_amp: bool = False,
+    num_classes: int = NUM_CLASSES,
+) -> dict[str, Any]:
+    """Measure repeated inference after warm-up and reset CUDA memory accounting."""
+    if warmup_steps < 1:
+        raise ValueError(f"warmup_steps must be positive, got {warmup_steps}.")
+    if measured_steps < 1:
+        raise ValueError(f"measured_steps must be positive, got {measured_steps}.")
+    if not isinstance(images, torch.Tensor):
+        raise TypeError("images must be a torch.Tensor.")
+    if images.ndim != 4 or tuple(images.shape[1:]) != (3, 64, 64):
+        raise ValueError(
+            f"Expected image tensor [B, 3, 64, 64], got shape {tuple(images.shape)}."
+        )
+    if images.dtype != torch.float32:
+        raise ValueError(f"Expected float32 benchmark images, got {images.dtype}.")
+    if images.shape[0] == 0:
+        raise ValueError("Benchmark images must contain at least one sample.")
+
+    was_training = model.training
+    model = model.to(device)
+    model.eval()
+    batch = images.to(device, non_blocking=True)
+    amp_enabled = bool(use_amp and device.type == "cuda")
+
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+        torch.cuda.reset_peak_memory_stats(device)
+
+    @torch.no_grad()
+    def run_once() -> torch.Tensor:
+        with torch.amp.autocast(device_type="cuda", dtype=torch.float16, enabled=amp_enabled):
+            logits = model(batch)
+        logits_fp32 = logits.float()
+        if logits_fp32.ndim != 2 or tuple(logits_fp32.shape) != (
+            int(images.shape[0]),
+            num_classes,
+        ):
+            raise ValueError(
+                f"Expected logits shape ({images.shape[0]}, {num_classes}), "
+                f"got {tuple(logits_fp32.shape)}."
+            )
+        if not bool(torch.isfinite(logits_fp32).all().item()):
+            raise ValueError("Benchmark logits must contain only finite values.")
+        return logits_fp32
+
+    for _ in range(warmup_steps):
+        run_once()
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+
+    elapsed_seconds: list[float] = []
+    for _ in range(measured_steps):
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+        start = time.perf_counter()
+        run_once()
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+        elapsed_seconds.append(time.perf_counter() - start)
+
+    peak_gpu_memory_mb = 0.0
+    if device.type == "cuda":
+        peak_gpu_memory_mb = float(
+            torch.cuda.max_memory_allocated(device) / (1024.0 * 1024.0)
+        )
+
+    mean_batch_seconds = float(np.mean(elapsed_seconds))
+    batch_samples = int(images.shape[0])
+    mean_ms_per_image = mean_batch_seconds * 1000.0 / float(batch_samples)
+    std_batch_seconds = float(np.std(np.asarray(elapsed_seconds), dtype=np.float64))
+    std_ms_per_image = std_batch_seconds * 1000.0 / float(batch_samples)
+
+    if was_training:
+        model.train()
+
+    return {
+        "batch_size": batch_samples,
+        "warmup_steps": int(warmup_steps),
+        "measured_steps": int(measured_steps),
+        "device": str(device),
+        "use_amp": amp_enabled,
+        "mean_batch_seconds": round(mean_batch_seconds, 6),
+        "mean_ms_per_image": round(mean_ms_per_image, 6),
+        "std_ms_per_image": round(std_ms_per_image, 6),
+        "measured_batch_seconds": [round(value, 6) for value in elapsed_seconds],
+        "peak_gpu_memory_mb": round(peak_gpu_memory_mb, 4),
+        "parameter_counts": count_parameters(model),
+    }
+
+
 def _to_1d_int_array(values: Sequence[int] | np.ndarray | torch.Tensor, name: str) -> np.ndarray:
     if isinstance(values, torch.Tensor):
         arr = values.detach().cpu().numpy()
