@@ -1,1 +1,28 @@
-# Synthetic augmentation configuration placeholder.
+# Milestone 2 Synthetic-Data Augmentation Configuration (Team T01)
+# Ratios and split rules follow README.md Section 3.11 and docs/interfaces/generation_interface.md.
+
+milestone: milestone_2
+owner: member_1_and_member_3
+ratios:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 1.0
+
+label_regimes:
+  - name: train_100pct
+    split: train
+    expected_source_regime: train_100pct
+  - name: train_10pct
+    split: train_10pct
+    expected_source_regime: train_10pct
+
+evaluation_rules:
+  val_split: val # Strictly real-only
+  test_split: test # Strictly real-only, touched once after selection
+  balanced_across_classes: true
+  image_dtype: uint8
+  image_layout: NHWC
+  image_size: 64
+  num_classes: 10
+  seed: 42
