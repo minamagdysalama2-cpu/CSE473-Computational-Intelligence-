@@ -1,24 +1,81 @@
-# Milestone 2 Synthetic-Data Augmentation Configuration (Team T01)
-# Ratios and split rules follow README.md Section 3.11 and docs/interfaces/generation_interface.md.
+# Milestone 2 Complete 16-Configuration Synthetic-Data Augmentation Configuration
+# Owner: Mina Magdy Salama Ibrahim (2200208, Member 4 — Image Generation, VAE-GAN & Augmentation Study)
+# Matrix: {Winning advanced classifier, Fine-tuned VAE encoder} x {10%, 100%} labels x {0, 0.25, 0.5, 1.0} = 16 configs
 
 milestone: milestone_2
-owner: member_1_and_member_3
+owner: member_4
+
+processed_dir: data/processed
+splits_dir: data/splits
+tables_dir: results/milestone_2/tables
+figures_dir: results/milestone_2/figures
+checkpoint_dir: checkpoints/milestone_2/synthetic_augmentation
+runs_dir: results/runs
+
 ratios:
   - 0.0
   - 0.25
   - 0.5
   - 1.0
 
-label_regimes:
-  - name: train_100pct
-    split: train
-    expected_source_regime: train_100pct
-  - name: train_10pct
-    split: train_10pct
-    expected_source_regime: train_10pct
+# Three seeds required for 10% experiments; 3 seeds also supported for 100% experiments
+seeds_10pct: [42, 123, 456]
+seeds_100pct: [42, 123, 456]
+
+# Handoff inputs from upstream Milestone 2 classifier/optimizer study & Milestone 1 VAE
+selected_classifier_config: configs/milestone_2/selected_classifier.yaml
+finetuned_vae_checkpoint: checkpoints/milestone_1/vae/vae_latent_128_best.pt
+strict_vae_checkpoint: false
+
+# Leak-free synthetic dataset bundles (10% fitted strictly on train_10pct; 100% fitted strictly on train)
+synthetic_dir_10pct: data/processed/generated/m2_vaegan_conditional_10pct
+synthetic_dir_100pct: data/processed/generated/m2_vaegan_conditional_100pct
+cov_mode_100pct: ledoit_wolf
+cov_mode_10pct: ledoit_wolf
+
+# Shared step-budget training protocol (matches Milestone 1 & Milestone 2 classifier protocol)
+training_protocol:
+  batch_size: 128
+  max_steps: 3000
+  eval_every_steps: 100
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0005
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  scheduler: cosine
+  min_lr: 0.000001
+  grad_clip_norm: 1.0
+  use_amp: true
+  save_every_steps: 500
+
+augmentation:
+  random_horizontal_flip: true
+  random_crop_padding: 4
+  color_jitter: 0.1
+
+winning_classifier:
+  model_config:
+    model_type: residual_cnn
+    channels: [32, 64, 128, 256]
+    dropout: 0.2
+  training_protocol: {}
+
+finetuned_vae_encoder:
+  model_config:
+    model_type: vae_encoder_classifier
+    latent_dim: 128
+    channels: [32, 64, 128, 256]
+    head_input: mu
+    dropout: 0.2
+    load_vae_encoder_weights: true
+  training_protocol:
+    optimizer: adamw
+    learning_rate: 0.0003
+    weight_decay: 0.0001
 
 evaluation_rules:
-  val_split: val # Strictly real-only
+  val_split: val   # Strictly real-only
   test_split: test # Strictly real-only, touched once after selection
   balanced_across_classes: true
   image_dtype: uint8

@@ -1,1 +1,33 @@
-# Generation configuration placeholder.
+# Milestone 2 Unconditional & Class-Conditional VAE Generation Configuration
+# Owner: Mina Magdy Salama Ibrahim (2200208, Member 4 — Image Generation, VAE-GAN & Augmentation Study)
+
+experiment_name: m2_vae_generation
+milestone: milestone_2
+owner: member_4
+seed: 42
+batch_size: 128
+
+# Selected Milestone 1 ConvVAE checkpoint (D=128, beta=1.0, warmup_epochs=10)
+vae_checkpoint: checkpoints/milestone_1/vae/vae_latent_128_best.pt
+selected_classifier_config: configs/milestone_2/selected_classifier.yaml
+classifier_checkpoint: ""
+
+processed_dir: data/processed
+splits_dir: data/splits
+generated_dir: data/processed/generated
+figures_dir: results/milestone_2/figures
+tables_dir: results/milestone_2/tables
+runs_dir: results/runs
+
+# Latent distribution fitting (strictly TRAIN / TRAIN_10PCT only — never VAL or TEST)
+num_unconditional_grid_samples: 64
+samples_per_class_grid: 8
+conditional_method: gaussian # gaussian | gmm
+gmm_components: 2
+cov_mode_100pct: ledoit_wolf # ledoit_wolf | shrinkage | full | diag
+cov_mode_10pct: ledoit_wolf  # ~112 samples/class in D=128 -> shrinkage prevents rank deficiency
+shrinkage: 0.05
+
+# Quantitative evaluation settings (Slides 27/34/39 specify 5,000; pass --num-fid-samples 10000 for 10k)
+num_eval_samples: 5000
+copy_check_queries: 256

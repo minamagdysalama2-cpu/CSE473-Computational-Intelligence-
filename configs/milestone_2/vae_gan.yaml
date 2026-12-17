@@ -1,1 +1,87 @@
-# VAE-GAN configuration placeholder.
+# Milestone 2 From-Scratch VAE-GAN Configuration
+# Owner: Mina Magdy Salama Ibrahim (2200208, Member 4 — Image Generation, VAE-GAN & Augmentation Study)
+# Zero pretrained perceptual/LPIPS networks are used inside the training objective.
+
+experiment_name: m2_vae_gan
+milestone: milestone_2
+owner: member_4
+seed: 42
+epochs: 30
+batch_size: 128
+use_amp: true
+
+processed_dir: data/processed
+splits_dir: data/splits
+checkpoint_dir: checkpoints/milestone_2/vae_gan
+checkpoints_registry: results/checkpoints.csv
+figures_dir: results/milestone_2/figures
+runs_dir: results/runs
+
+# Warm-start encoder/decoder from selected Milestone 1 ConvVAE while training Discriminator 100% from scratch
+init_vae_checkpoint: checkpoints/milestone_1/vae/vae_latent_128_best.pt
+strict_init_vae: false
+
+vae:
+  in_channels: 3
+  image_size: 64
+  latent_dim: 128
+  channels: [32, 64, 128, 256]
+  use_residual: true
+
+discriminator:
+  in_channels: 3
+  image_size: 64
+  channels: [64, 128, 256, 512] # Four 4x4 stride-2 conv layers + LeakyReLU(0.2) -> Linear(8192, 1) (~2.76M params)
+  leaky_slope: 0.2
+  use_spectral_norm: true
+  dropout: 0.0
+
+# Explicit objective terms & weights:
+# L_{E,G} = lambda_recon * L_recon + beta * KL + lambda_fm * L_fm + lambda_adv * L_adv
+recon_loss_type: mse
+lambda_recon: 1.0
+beta: 1.0
+kl_warmup_epochs: 0
+disc_warmup_epochs: 2
+lambda_adv: 1.5
+lambda_fm: 2.5
+real_label_smoothing: 0.9
+include_prior_fakes: true
+decoder_only_adv: true # Routes raw GAN gradient to decoder while recon + KL + FM update encoder & decoder
+r1_gamma: 0.5
+r1_every_steps: 16
+
+# Optimizers & stability guards
+lr_encoder: 0.0001
+lr_decoder: 0.00015
+lr_discriminator: 0.00015
+adam_betas: [0.5, 0.999]
+grad_clip_norm: 5.0
+adaptive_d_throttle: true
+d_dominance_acc_threshold: 0.95
+d_loss_floor: 0.12
+collapse_std_floor: 0.03
+
+# Periodic FID monitoring during VAE-GAN training (README Section 7; set 0 to skip on CPU)
+fid_every_epochs: 5
+fid_monitor_samples: 1000
+
+presets:
+  stable:
+    experiment_name: m2_vae_gan
+  unstable_trial:
+    # Diagnostic unregularized trial logged to results/runs/ to document early D dominance / instability
+    experiment_name: m2_vae_gan_unstable_no_sn
+    epochs: 8
+    disc_warmup_epochs: 0
+    lambda_adv: 18.0
+    lambda_fm: 0.0
+    real_label_smoothing: 1.0
+    decoder_only_adv: false
+    r1_gamma: 0.0
+    lr_discriminator: 0.0006
+    adaptive_d_throttle: false
+    expect_instability: true
+    fid_every_epochs: 0
+    discriminator:
+      use_spectral_norm: false
