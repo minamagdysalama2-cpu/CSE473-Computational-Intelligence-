@@ -1,0 +1,165 @@
+"""Tests for Milestone 2 Step 2 five-optimizer study and ManualAdamW numerical equivalence."""
+
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+import numpy as np
+import torch
+import yaml
+
+from src.milestone_1.data.splits import DatasetSplits, save_splits
+from src.milestone_2.optimizer_study import (
+    ManualAdamW,
+    aggregate_seed_runs,
+    compute_steps_to_90pct_best_val_acc,
+    run_optimizer_study,
+    verify_manual_adamw_against_torch,
+)
+
+
+def test_manual_adamw_matches_torch_adamw_to_rounding_error() -> None:
+    res_f64 = verify_manual_adamw_against_torch(
+        num_steps=20, lr=1e-3, weight_decay=1e-2, dtype=torch.float64, seed=42
+    )
+    assert res_f64["max_param_abs_diff"] < 1e-12
+    assert res_f64["max_loss_abs_diff"] < 1e-12
+
+    res_f32 = verify_manual_adamw_against_torch(
+        num_steps=20, lr=3e-4, weight_decay=1e-3, dtype=torch.float32, seed=123
+    )
+    assert res_f32["max_param_abs_diff"] < 1e-6
+    assert res_f32["final_loss_manual"] < res_f32["initial_loss_manual"]
+
+    # Confirm ManualAdamW directly works inside standard PyTorch step loop
+    w = torch.nn.Parameter(torch.tensor([2.0, -3.0]))
+    opt = ManualAdamW([w], lr=0.1, weight_decay=0.05)
+    loss = (w ** 2).sum()
+    loss.backward()
+    opt.step()
+    assert torch.all(torch.isfinite(w))
+
+
+def test_steps_to_90pct_and_seed_aggregation() -> None:
+    history = [
+        {"step": 100, "val_top1_accuracy": 0.40},
+        {"step": 200, "val_top1_accuracy": 0.65},
+        {"step": 300, "val_top1_accuracy": 0.80},
+    ]
+    # 0.9 * 0.80 = 0.72 -> reached at step 300
+    assert compute_steps_to_90pct_best_val_acc(history) == 300
+
+    agg = aggregate_seed_runs(
+        [
+            {
+                "seed": 42,
+                "config": {"optimizer": "adamw", "learning_rate": 3e-4},
+                "final_metrics": {"val_top1_accuracy": 0.70, "val_macro_f1": 0.68},
+                "training_time_sec": 10.0,
+                "history": history,
+                "checkpoint_path": "a.pt",
+                "checkpoint_sha256": "a" * 64,
+            },
+            {
+                "seed": 123,
+                "config": {"optimizer": "adamw", "learning_rate": 3e-4},
+                "final_metrics": {"val_top1_accuracy": 0.74, "val_macro_f1": 0.72},
+                "training_time_sec": 12.0,
+                "history": history,
+                "checkpoint_path": "b.pt",
+                "checkpoint_sha256": "b" * 64,
+            },
+        ]
+    )
+    assert agg["best_seed"] == 123
+    assert abs(agg["val_top1_accuracy_mean"] - 0.72) < 1e-6
+
+
+def test_optimizer_study_five_optimizers_and_test_eval_smoke(tmp_path: Path) -> None:
+    rng = np.random.default_rng(19)
+    n_per_class = 8
+    images = rng.integers(0, 256, size=(10 * n_per_class, 64, 64, 3), dtype=np.uint8)
+    labels = np.repeat(np.arange(10, dtype=np.int64), n_per_class)
+    proc = tmp_path / "processed"
+    proc.mkdir()
+    np.save(proc / "images_uint8.npy", images)
+    np.save(proc / "labels.npy", labels)
+
+    splits = tmp_path / "splits"
+    splits_obj = DatasetSplits(
+        train=np.concatenate([np.arange(c * n_per_class, c * n_per_class + 5) for c in range(10)]),
+        train_10pct=np.arange(0, 10 * n_per_class, n_per_class, dtype=np.int64),
+        val=np.concatenate([np.arange(c * n_per_class + 5, c * n_per_class + 6) for c in range(10)]),
+        test=np.concatenate([np.arange(c * n_per_class + 6, c * n_per_class + 8) for c in range(10)]),
+        seed=42,
+        val_fraction=0.1,
+        train_label_efficiency_fraction=0.1,
+    )
+    save_splits(splits_obj, labels=labels, splits_dir=splits)
+
+    selected_cfg = {
+        "selected_model": "efficient_cnn",
+        "model_config": {
+            "model_type": "efficient_cnn",
+            "num_classes": 10,
+            "in_channels": 3,
+            "stem_channels": 8,
+            "head_channels": 16,
+            "width_multiplier": 0.5,
+            "dropout": 0.0,
+            "stage_settings": [[1, 8, 1, 1], [2, 16, 1, 2]],
+        },
+        "augmentation": {"random_horizontal_flip_p": 0.0, "random_crop_padding": 0},
+        "training_protocol": {
+            "seed": 42,
+            "batch_size": 10,
+            "max_steps": 1,
+            "eval_every_steps": 1,
+            "use_amp": False,
+            "scheduler": "none",
+        },
+    }
+    selected_path = tmp_path / "selected.yaml"
+    selected_path.write_text(yaml.safe_dump(selected_cfg), encoding="utf-8")
+
+    study_cfg = {
+        "owner": "member_2",
+        "data": {"processed_dir": str(proc), "splits_dir": str(splits), "num_workers": 0, "pin_memory": False},
+        "training_protocol": {
+            "seed": 42,
+            "batch_size": 10,
+            "max_steps": 1,
+            "eval_every_steps": 1,
+            "use_amp": False,
+            "register_checkpoints": False,
+            "checkpoint_dir": str(tmp_path / "ckpts"),
+            "runs_dir": str(tmp_path / "runs"),
+        },
+        "replication_seeds": [42, 123],
+        "optimizers": {
+            name: {"learning_rates": [0.001, 0.01]}
+            for name in ("sgd", "rmsprop", "adam", "nadam", "adamw")
+        },
+        "artifacts": {
+            "table_out": str(tmp_path / "table_2_2.csv"),
+            "lr_figure_out": str(tmp_path / "lr.png"),
+            "seed_figure_out": str(tmp_path / "seed.png"),
+            "summary_out": str(tmp_path / "summary.json"),
+            "test_json_out": str(tmp_path / "test_eval.json"),
+            "test_confusion_figure_out": str(tmp_path / "test_cm.png"),
+        },
+    }
+    study_path = tmp_path / "study.yaml"
+    study_path.write_text(yaml.safe_dump(study_cfg), encoding="utf-8")
+
+    res = run_optimizer_study(
+        study_path, selected_path, images=images, labels=labels, device_preference="cpu", evaluate_test=True
+    )
+    assert Path(res["table_path"]).is_file()
+    assert Path(res["lr_figure_path"]).is_file()
+    assert Path(res["seed_figure_path"]).is_file()
+    assert "test_evaluation" in res
+    with Path(res["table_path"]).open("r", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 10

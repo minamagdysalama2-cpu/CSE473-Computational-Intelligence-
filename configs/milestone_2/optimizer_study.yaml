@@ -1,1 +1,55 @@
-# Optimizer study configuration placeholder.
+# Milestone 2 Step 2 — Five-Optimizer LR Study Configuration (Slides 15–19)
+owner: "member_2"
+milestone: "milestone_2"
+framework: "pytorch"
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  num_workers: 0
+  pin_memory: true
+
+training_protocol:
+  seed: 42
+  batch_size: 128
+  max_steps: 3000
+  eval_every_steps: 100
+  early_stopping_metric: "val_macro_f1"
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0005
+  grad_clip_norm: 1.0
+  use_amp: true
+  scheduler: "cosine"
+  min_lr: 0.000001
+  checkpoint_dir: "checkpoints/milestone_2/optimizer_study"
+  runs_dir: "results/runs"
+  checkpoints_registry: "results/checkpoints.csv"
+
+replication_seeds: [42, 123, 456]
+
+# 5 optimizers x 3 log-spaced learning rates = 15 grid runs (separate from Step 1 trial limit)
+optimizers:
+  sgd:
+    momentum: 0.9
+    nesterov: true
+    weight_decay: 0.0001
+    learning_rates: [0.003, 0.01, 0.03]
+  rmsprop:
+    momentum: 0.0
+    weight_decay: 0.0001
+    learning_rates: [0.0001, 0.0003, 0.001]
+  adam:
+    weight_decay: 0.0001
+    learning_rates: [0.0001, 0.0003, 0.001]
+  nadam:
+    weight_decay: 0.0001
+    learning_rates: [0.0001, 0.0003, 0.001]
+  adamw:
+    weight_decay: 0.0001
+    learning_rates: [0.0001, 0.0003, 0.001]
+
+artifacts:
+  table_out: "results/milestone_2/tables/table_2_2_optimizers.csv"
+  lr_figure_out: "results/milestone_2/figures/m2_optimizer_val_acc_vs_lr.png"
+  seed_figure_out: "results/milestone_2/figures/m2_best_optimizer_curves.png"
+  summary_out: "results/milestone_2/optimizer_study_summary.json"

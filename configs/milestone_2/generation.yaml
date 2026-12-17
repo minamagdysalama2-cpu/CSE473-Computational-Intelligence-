@@ -1,1 +1,31 @@
-# Generation configuration placeholder.
+# Milestone 2 Step 3 — M1 VAE Decoder Generation & Evaluation (Slides 20–27)
+owner: "member_2"
+milestone: "milestone_2"
+framework: "pytorch"
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+
+selected_vae:
+  experiment_name: "vae_latent_128"
+  checkpoint_path: "checkpoints/milestone_1/vae/vae_latent_128_best.pt"
+  latent_dim: 128
+
+sampling:
+  seed: 42
+  prior_grid_count: 64
+  class_grid_per_class: 8
+  fid_num_samples: 5000
+  batch_size: 128
+  cov_mode: "full"
+  shrinkage: 0.05
+  cov_reg_eps: 0.0001
+  output_root: "data/processed/generated"
+
+evaluation:
+  fid_reference_split: "train"
+  fid_implementation: "torchvision_inception_v3_pool3"
+  copy_check_samples: 256
+  figures_dir: "results/milestone_2/figures"
+  runs_dir: "results/runs"
