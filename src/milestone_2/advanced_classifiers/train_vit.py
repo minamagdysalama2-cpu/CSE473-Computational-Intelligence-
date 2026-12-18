@@ -390,7 +390,7 @@ def plot_vit_test_confusion_matrix(
     cm = np.asarray(confusion_matrix, dtype=np.int64)
     if class_names is None:
         mapping = load_class_mapping()
-        class_names = [mapping[i]["name"] for i in range(cm.shape[0])]
+        class_names = list(mapping.class_names)
 
     out_path = resolve_path(output_path)
     ensure_dir(out_path.parent)
@@ -487,7 +487,6 @@ def run_all_vit_trials(
             device_preference=device_preference,
             update_run_json=best_json,
         )
-        # Reload updated best record so CSV includes TEST metrics
         best_rec = load_run_record(best_json)
         records = [best_rec if r["experiment_name"] == best_name else r for r in records]
         print(
