@@ -49,3 +49,23 @@
    - Unsupervised VAE pretraining is expected to help **most** in the low-label (`10%`) regime: `finetuned_vae_encoder` should outperform `supervised_baseline` by a clear margin exceeding seed-to-seed standard deviation because the pretrained convolutional filters already encode edges, textures, and object parts from all 11,226 unlabelled TRAIN images, reducing overfitting on 1,122 labelled examples. `linear_probe` will have the lowest variance across seeds and degrade much more gracefully than `supervised_baseline` relative to its 100%-label score, even if its absolute ceiling remains lower than fine-tuning.
 5. **Most Confused Pair on TEST:**
    - Visually similar canine classes (`Saint Bernard` vs `husky`) and potentially natural-scene animal pairs (`tusker` vs `baboon`) are expected to show the largest off-diagonal confusion.
+
+
+---
+
+## Study 3 — Milestone 2: Small ViT Architecture Trials & Manual AdamW Verification
+
+- **Author:** Member 3
+- **Scope:** `configs/milestone_2/vit_classifier.yaml` (`vit_t1_p8_d192_l6`, `vit_t2_p8_d256_l6`, `vit_t3_p4_d192_l6`, `vit_t4_p4_d256_l6_reg`) and `src/milestone_2/optimizer_study/manual_adamw.py`
+- **Protocol:** Exact Milestone 1 splits (`11,226` TRAIN / `1,247` VAL / `500` TEST, `64x64` RGB), random initialization (no pretrained weights), `batch_size=128`, `max_steps=3000`, `eval_every_steps=100`, `early_stopping_patience=8` on VAL macro-F1, `AdamW` with linear warmup + cosine decay.
+
+### Predictions & Reasoning
+
+1. **Patch Size (`4x4` vs `8x8` on `64x64` images):**
+   - `4x4` patches (`256` tokens: `vit_t3_p4_d192_l6` and `vit_t4_p4_d256_l6_reg`) are expected to outperform `8x8` patches (`64` tokens: `vit_t1_p8_d192_l6` and `vit_t2_p8_d256_l6`) on VAL macro-F1 because `64x64` images already have limited spatial resolution; `8x8` patches collapse fine local cues (animal faces, fur patterns, musical keys) into a single linear projection, whereas `4x4` patches preserve 4x finer spatial detail at the cost of higher quadratic attention compute (`256^2` vs `64^2`).
+2. **Capacity vs Overfitting from Random Initialization (`11,226` training images):**
+   - Unlike CNNs (which have built-in translation equivariance and locality inductive biases), a ViT trained from scratch on ~11k images must learn spatial structure from data alone. Therefore, Small ViT is expected to converge slower and achieve lower accuracy than our Milestone 1 CNN supervised baseline (`86.6%` TEST) and than the team's Residual/Efficient CNNs (~60%–75% VAL expected for Small ViT), with stronger regularization (`dropout=0.15`, `weight_decay=0.05`) helping prevent late-step overfitting on the wider `d=256` model.
+3. **Strongest & Weakest Classes:**
+   - Global-color and coarse-layout classes (e.g., `planetarium`, `organ`, or `hand-held computer`) are expected to be easier for global self-attention, while fine-grained animal pairs with similar textures/backgrounds (`Saint Bernard` vs `husky`, `baboon` vs `tusker`) are expected to remain the primary confusion pairs on TEST.
+4. **Manual AdamW Verification (`ManualAdamW` vs `torch.optim.AdamW`):**
+   - Implementing decoupled weight decay directly on parameters (`p <- p * (1 - lr * wd)`) followed by bias-corrected first/second moments is expected to match `torch.optim.AdamW` weights within floating-point rounding tolerance (`< 1e-6` max absolute difference across 50 steps).

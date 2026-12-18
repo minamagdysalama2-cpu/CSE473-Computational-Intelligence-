@@ -1,0 +1,111 @@
+owner: "member_3"
+milestone: "milestone_2"
+framework: "pytorch"
+num_classes: 10
+model_family: "small_vit"
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  num_workers: 2
+  pin_memory: true
+
+# Identical to Milestone 1 training augmentation (applied to TRAIN only)
+augmentation:
+  random_horizontal_flip_p: 0.5
+  random_crop_size: 64
+  random_crop_padding: 4
+  random_crop_padding_mode: "reflect"
+
+# Identical to Milestone 1 & Team T01 shared Milestone 2 classification protocol
+training_protocol:
+  seed: 42
+  batch_size: 128
+  max_steps: 3000
+  eval_every_steps: 100
+  early_stopping_metric: "val_macro_f1"
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0005
+  max_hyperparameter_trials: 4
+  grad_clip_norm: 1.0
+  use_amp: true
+  save_every_steps: 500
+  optimizer: "adamw"
+  learning_rate: 0.0003
+  weight_decay: 0.05
+  scheduler: "cosine"
+  warmup_steps: 200
+  min_lr: 0.000001
+  checkpoint_dir: "checkpoints/milestone_2/small_vit"
+  runs_dir: "results/runs"
+  checkpoints_registry: "results/checkpoints.csv"
+
+# 4 controlled Small ViT architecture trials (obeys Slide 14 max 4 trials & M2 guide <= 8 trials)
+trials:
+  vit_t1_p8_d192_l6:
+    notes: "Baseline Small ViT (8x8 patches = 64 tokens, d=192, 3 heads, 6 blocks, lr=3e-4)"
+    learning_rate: 0.0003
+    weight_decay: 0.05
+    model_config:
+      model_type: "small_vit"
+      image_size: 64
+      patch_size: 8
+      in_channels: 3
+      num_classes: 10
+      embed_dim: 192
+      depth: 6
+      num_heads: 3
+      mlp_ratio: 4.0
+      dropout: 0.1
+      attn_dropout: 0.0
+
+  vit_t2_p8_d256_l6:
+    notes: "Wider Small ViT (8x8 patches, d=256, 4 heads, 6 blocks, lr=5e-4)"
+    learning_rate: 0.0005
+    weight_decay: 0.05
+    model_config:
+      model_type: "small_vit"
+      image_size: 64
+      patch_size: 8
+      in_channels: 3
+      num_classes: 10
+      embed_dim: 256
+      depth: 6
+      num_heads: 4
+      mlp_ratio: 4.0
+      dropout: 0.1
+      attn_dropout: 0.0
+
+  vit_t3_p4_d192_l6:
+    notes: "Fine-patch Small ViT (4x4 patches = 256 tokens, d=192, 3 heads, 6 blocks, lr=5e-4)"
+    learning_rate: 0.0005
+    weight_decay: 0.05
+    model_config:
+      model_type: "small_vit"
+      image_size: 64
+      patch_size: 4
+      in_channels: 3
+      num_classes: 10
+      embed_dim: 192
+      depth: 6
+      num_heads: 3
+      mlp_ratio: 4.0
+      dropout: 0.1
+      attn_dropout: 0.0
+
+  vit_t4_p4_d256_l6_reg:
+    notes: "Fine-patch + wider + stronger dropout (4x4 patches, d=256, 4 heads, 6 blocks, drop=0.15, lr=3e-4)"
+    learning_rate: 0.0003
+    weight_decay: 0.05
+    model_config:
+      model_type: "small_vit"
+      image_size: 64
+      patch_size: 4
+      in_channels: 3
+      num_classes: 10
+      embed_dim: 256
+      depth: 6
+      num_heads: 4
+      mlp_ratio: 4.0
+      dropout: 0.15
+      attn_dropout: 0.1
