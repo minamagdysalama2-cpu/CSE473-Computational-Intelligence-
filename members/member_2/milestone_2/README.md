@@ -48,4 +48,4 @@ python -m src.milestone_2.vae_gan.compare --vae-checkpoint checkpoints/milestone
 python -m src.milestone_2.synthetic_augmentation.experiment --selected-classifier configs/milestone_2/selected_classifier.yaml --synthetic-dir data/processed/generated/m2_vaegan_conditional_10pct --evaluate-test
 ```
 
-To run the two additional EfficientCNN seeds (123 and 456) on Colab, use `notebooks/milestone_2/10_efficient_cnn_seed_runs_colab.ipynb`. Add Colab secrets named `GITHUB_TOKEN` (repository read access) and `DRIVE_FOLDER_URL` (shared data folder link). It copies canonical data from Drive, requires a CUDA runtime, and saves each run record and checkpoint back to Drive.
+To run the two additional EfficientCNN seeds (123 and 456) on Colab, use `notebooks/milestone_2/10_efficient_cnn_seed_runs_colab.ipynb` and upload the provided `Remon_milstone2.bundle` when prompted. Add a Colab secret named `DRIVE_FOLDER_URL` containing the shared data folder link. It copies canonical data from Drive, requires a CUDA runtime, and saves each run record and checkpoint back to Drive.
