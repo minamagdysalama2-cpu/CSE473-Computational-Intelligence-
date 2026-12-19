@@ -68,6 +68,18 @@
 
 ---
 
+## Study 3A - Milestone 2 Step 1: EfficientCNN Three-Seed Repeatability
+
+- **Author:** Member 2
+- **Scope:** `configs/milestone_2/experiments/efficient_cnn_seed123.yaml` and `efficient_cnn_seed456.yaml`, alongside the completed seed-42 run.
+- **Protocol:** MobileNetV2-style MBConv from random initialization; same data splits, augmentation, optimizer, batch size, step budget, and VAL-based early stopping as the completed seed-42 run.
+
+### Predictions & Reasoning
+
+- The two new VAL macro-F1 results are expected to be broadly comparable to the completed seed-42 result (`0.802891`), with some variation from random initialization and data order. No improvement or ranking change is assumed in advance; report the measured results and their mean and standard deviation across all three seeds.
+
+---
+
 ## Study 4 — Milestone 2 Step 2: Five-Optimizer Study & Manual AdamW Verification
 
 - **Author:** Member 2
