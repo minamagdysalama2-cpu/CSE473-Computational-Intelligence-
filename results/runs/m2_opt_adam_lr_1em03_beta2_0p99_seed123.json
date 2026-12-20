@@ -22,9 +22,9 @@
     "splits_dir": "data/splits",
     "num_workers": 4,
     "pin_memory": true,
-    "checkpoint_dir": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study",
-    "checkpoints_registry": "/content/drive/MyDrive/optimizer_steps/results/checkpoints.csv",
-    "runs_dir": "/content/drive/MyDrive/optimizer_steps/results/runs",
+    "checkpoint_dir": "checkpoints/milestone_2/optimizer_study",
+    "checkpoints_registry": "results/checkpoints.csv",
+    "runs_dir": "results/runs",
     "augmentation": {
       "random_horizontal_flip_p": 0.5,
       "random_crop_size": 64,
@@ -570,8 +570,8 @@
       "val_macro_f1": 0.876067
     }
   ],
-  "checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_adam_lr_1em03_beta2_0p99_seed123_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_adam_lr_1em03_beta2_0p99_seed123_best.pt",
   "checkpoint_sha256": "4ed04ef90bcdc705a000c34c40c68e672cf74444d25b80c489540f8b23947749",
   "notes": "",
-  "run_record_path": "/content/drive/MyDrive/optimizer_steps/results/runs/m2_opt_adam_lr_1em03_beta2_0p99_seed123.json"
+  "run_record_path": "results/runs/m2_opt_adam_lr_1em03_beta2_0p99_seed123.json"
 }

@@ -125,13 +125,32 @@ def get_current_git_commit() -> str:
 
 def _try_build_upstream_advanced_classifier(model_cfg: Mapping[str, Any]) -> Optional[nn.Module]:
     """Attempt to instantiate from `src.milestone_2.advanced_classifiers.models` if present."""
+    mtype = str(model_cfg.get("model_type", model_cfg.get("architecture", ""))).lower()
+    supported = {
+        "residual_cnn",
+        "residualcnn",
+        "efficient_cnn",
+        "efficientcnn",
+        "mobilenet",
+        "small_vit",
+        "smallvit",
+        "vit",
+    }
+    if mtype not in supported:
+        return None
+
     try:
         mod = importlib.import_module("src.milestone_2.advanced_classifiers.models")
     except ImportError:
         return None
 
+    cleaned_cfg = {
+        k: v
+        for k, v in model_cfg.items()
+        if k not in ("load_vae_encoder_weights", "pretrained_vae_checkpoint", "strict_vae_checkpoint")
+    }
     if hasattr(mod, "build_advanced_classifier"):
-        return mod.build_advanced_classifier(dict(model_cfg))
+        return mod.build_advanced_classifier(cleaned_cfg)
 
     mtype = str(model_cfg.get("model_type", model_cfg.get("architecture", ""))).lower()
     class_map = {

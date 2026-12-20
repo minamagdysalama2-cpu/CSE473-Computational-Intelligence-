@@ -1,5 +1,5 @@
 {
-  "checkpoint_path": "/content/repo/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
   "model_name": "residual_cnn",
   "optimizer": "nadam",
   "learning_rate": 0.001,
@@ -223,5 +223,5 @@
       "f1": 0.897196
     }
   },
-  "confusion_figure": "/content/repo/results/milestone_2/figures/m2_best_classifier_test_confusion_matrix.png"
+  "confusion_figure": "results/milestone_2/figures/m2_best_classifier_test_confusion_matrix.png"
 }

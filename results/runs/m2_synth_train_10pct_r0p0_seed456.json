@@ -569,7 +569,7 @@
       "val_macro_f1": 0.707729
     }
   ],
-  "checkpoint_path": "/content/repo/checkpoints/milestone_2/synthetic_augmentation/m2_synth_train_10pct_r0p0_seed456_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/synthetic_augmentation/m2_synth_train_10pct_r0p0_seed456_best.pt",
   "checkpoint_sha256": "7ef2c8f036b374b361dedace67ae994663042bc8fc6eece0256d3e6c14dd1c4b",
   "notes": ""
 }

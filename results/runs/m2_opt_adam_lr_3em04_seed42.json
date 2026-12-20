@@ -569,8 +569,8 @@
       "val_macro_f1": 0.835564
     }
   ],
-  "checkpoint_path": "/content/repo/checkpoints/milestone_2/optimizer_study/m2_opt_adam_lr_3em04_seed42_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_adam_lr_3em04_seed42_best.pt",
   "checkpoint_sha256": "07d4c4e20cb7306a89455e81dd39f1ccbeb1f214f4429e7ad26ea1f0e10a4a17",
   "notes": "",
-  "run_record_path": "/content/repo/results/runs/m2_opt_adam_lr_3em04_seed42.json"
+  "run_record_path": "results/runs/m2_opt_adam_lr_3em04_seed42.json"
 }
