@@ -1,0 +1,16 @@
+optimizer,learning_rate,parameter,parameter_value,candidate_type,experiment_name,seed,val_top1_accuracy,val_macro_f1,selected,checkpoint_sha256
+sgd,0.03,momentum,0.9,baseline,m2_opt_sgd_lr_3em02_seed42,42,0.842021,0.83915,False,47960e3924ca798f4dc669b9b16f4241c2c3a6f7aaa15c9260cd39649fe81fb9
+sgd,0.03,momentum,0.8,setting,m2_opt_sgd_lr_3em02_momentum_0p8_seed42,42,0.792302,0.788828,False,e661da68b48405c556b31e39890522191703290e44ed0c9cbaed83fa864e0f22
+sgd,0.03,momentum,0.95,setting,m2_opt_sgd_lr_3em02_momentum_0p95_seed42,42,0.868484,0.86476,True,bd78c79f4575472c943f375b2c0258e4d8fbbc086cf5e4f0d7b50e227c0052ba
+rmsprop,0.001,momentum,0.0,baseline,m2_opt_rmsprop_lr_1em03_seed42,42,0.869286,0.865913,False,f3b202917273469db14fdab34b70abc8620e242f3629dcb34a05858d2198199b
+rmsprop,0.001,momentum,0.5,setting,m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42,42,0.874098,0.870469,True,7f21f6a2c546e496d56f29dc2cd3851ddf2a3142cb87e73a7519082dac580e6c
+rmsprop,0.001,momentum,0.9,setting,m2_opt_rmsprop_lr_1em03_momentum_0p9_seed42,42,0.846832,0.843913,False,0c108a841616613f2f7f66feea16bf6e67aa08492ea7a54f2edeef1cef15e358
+adam,0.001,beta2,0.999,baseline,m2_opt_adam_lr_1em03_seed42,42,0.878107,0.875747,False,1ec02f1ec74794f7c1daee94ccbcfc61cfa99dc560eb14f414df69abf3b36fbd
+adam,0.001,beta2,0.99,setting,m2_opt_adam_lr_1em03_beta2_0p99_seed42,42,0.884523,0.881853,True,6ec0562407551628582795e034befa7442d0190dbfc2ac09dde3d538df452a82
+adam,0.001,beta2,0.9999,setting,m2_opt_adam_lr_1em03_beta2_0p9999_seed42,42,0.882117,0.880507,False,9512e8d3f65eade815e6db712f80366c5aa67441e4484ee15eeffd2c62c7fd32
+nadam,0.001,beta2,0.999,baseline,m2_opt_nadam_lr_1em03_seed42,42,0.894146,0.892405,False,ffd390d0950d596e57e0af1098ad5d5bd1ad2e71c33d88120427d0a17318df6c
+nadam,0.001,beta2,0.99,setting,m2_opt_nadam_lr_1em03_beta2_0p99_seed42,42,0.899759,0.897438,True,5359e7211886e42cbcf024383564b84a11d2b94661aba34f4a219c149aaad20b
+nadam,0.001,beta2,0.9999,setting,m2_opt_nadam_lr_1em03_beta2_0p9999_seed42,42,0.893344,0.890929,False,253513fbdd064c8bc74a93f6b161ad0882a6aa6c0dd73635315bab9e2671501f
+adamw,0.001,weight_decay,0.0001,baseline,m2_opt_adamw_lr_1em03_seed42,42,0.886127,0.884007,True,761c32c89f50d3eb19431b0cb4bab9248cb9e80762a412eaabecf33815bfc1af
+adamw,0.001,weight_decay,1e-05,setting,m2_opt_adamw_lr_1em03_weight_decay_1em05_seed42,42,0.880513,0.87777,False,0c8b9af7c9723b4dde9e82e4a29e84a7b4fdf60cec375993d65d9358b2d6a844
+adamw,0.001,weight_decay,0.001,setting,m2_opt_adamw_lr_1em03_weight_decay_0p001_seed42,42,0.884523,0.881404,False,179bd3c7df822b833b7778b8dab37b329cc0164203839a475ad4e577e740c82a
