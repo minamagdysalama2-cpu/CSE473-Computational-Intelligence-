@@ -1,5 +1,5 @@
 # Milestone 2 Step 2 — Five-Optimizer LR Study Configuration (Slides 15–19)
-owner: "member_2"
+owner: "member_4"
 milestone: "milestone_2"
 framework: "pytorch"
 
@@ -21,32 +21,32 @@ training_protocol:
   use_amp: true
   scheduler: "cosine"
   min_lr: 0.000001
-  checkpoint_dir: "checkpoints/milestone_2/optimizer_study"
-  runs_dir: "results/runs"
-  checkpoints_registry: "results/checkpoints.csv"
+  checkpoint_dir: "checkpoints/milestone_2/optimizer_study_full_grid"
+  runs_dir: "results/runs/optimizer_study_full_grid"
+  checkpoints_registry: "results/checkpoints_optimizer_study_full_grid.csv"
 
 replication_seeds: [42, 123, 456]
 
-# 5 optimizers x 3 log-spaced learning rates = 15 grid runs (separate from Step 1 trial limit)
+# Five log-spaced learning rates per optimizer; isolated paths preserve the earlier pilot records.
 optimizers:
   sgd:
     momentum: 0.9
     nesterov: true
-    weight_decay: 0.0001
-    learning_rates: [0.003, 0.01, 0.03]
+    weight_decay: 0.0
+    learning_rates: [0.001, 0.003, 0.01, 0.03, 0.1]
   rmsprop:
     momentum: 0.0
-    weight_decay: 0.0001
-    learning_rates: [0.0001, 0.0003, 0.001]
+    weight_decay: 0.0
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
   adam:
-    weight_decay: 0.0001
-    learning_rates: [0.0001, 0.0003, 0.001]
+    weight_decay: 0.0
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
   nadam:
-    weight_decay: 0.0001
-    learning_rates: [0.0001, 0.0003, 0.001]
+    weight_decay: 0.0
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
   adamw:
-    weight_decay: 0.0001
-    learning_rates: [0.0001, 0.0003, 0.001]
+    weight_decay: 0.01
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
 
 setting_sweeps:
   sgd:

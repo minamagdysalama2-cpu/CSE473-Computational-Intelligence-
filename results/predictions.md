@@ -108,6 +108,19 @@
 
 ---
 
+## Study 4B — Corrected Five-LR Optimizer Study
+
+- **Author:** Member 4
+- **Scope:** Rerun the five optimizers using five log-spaced learning rates each and PyTorch-default baseline settings, with a separate run/checkpoint namespace from the three-rate pilot.
+
+### Predictions & Reasoning
+
+- The earlier pilot suggests SGD with Nesterov will favor the higher end of its LR range, while RMSprop, Adam, NAdam, and AdamW will favor the middle-to-upper portion of their ranges. The added endpoints may change those choices.
+- NAdam and AdamW are expected to remain competitive on VAL macro-F1, but the selected optimizer and setting will be determined only from the completed validation results.
+- The optimizer-study baseline will use the installed PyTorch defaults for non-LR parameters; SGD uses momentum 0.9 with Nesterov as required. All runs keep the selected classifier, data splits, augmentation, batch size, schedule, step budget, and early-stopping rule fixed.
+
+---
+
 ## Study 5 — Milestone 2 Steps 3 & 4: Decoder Generation & VAE-GAN Comparison
 
 - **Author:** Member 2

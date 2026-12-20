@@ -22,6 +22,44 @@ from src.milestone_2.optimizer_study import (
 )
 
 
+def test_optimizer_study_config_matches_project_protocol() -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    config_path = repo_root / "configs" / "milestone_2" / "optimizer_study.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    optimizers = config["optimizers"]
+    optimizer_classes = {
+        "sgd": torch.optim.SGD,
+        "rmsprop": torch.optim.RMSprop,
+        "adam": torch.optim.Adam,
+        "nadam": torch.optim.NAdam,
+        "adamw": torch.optim.AdamW,
+    }
+
+    assert set(optimizers) == set(optimizer_classes)
+    for name, spec in optimizers.items():
+        learning_rates = np.asarray(spec["learning_rates"], dtype=np.float64)
+        assert learning_rates.size == 5
+        log_steps = np.diff(np.log10(learning_rates))
+        assert np.all(log_steps > 0)
+        assert float(np.ptp(log_steps)) < 0.06
+
+        parameter = torch.nn.Parameter(torch.zeros(1))
+        defaults = optimizer_classes[name]([parameter]).defaults
+        assert float(spec["weight_decay"]) == float(defaults["weight_decay"])
+
+    assert float(optimizers["sgd"]["momentum"]) == 0.9
+    assert optimizers["sgd"]["nesterov"] is True
+    assert config["training_protocol"]["runs_dir"] == (
+        "results/runs/optimizer_study_full_grid"
+    )
+    assert config["training_protocol"]["checkpoint_dir"] == (
+        "checkpoints/milestone_2/optimizer_study_full_grid"
+    )
+    assert config["training_protocol"]["checkpoints_registry"] == (
+        "results/checkpoints_optimizer_study_full_grid.csv"
+    )
+
+
 def test_manual_adamw_matches_torch_adamw_to_rounding_error() -> None:
     res_f64 = verify_manual_adamw_against_torch(
         num_steps=20, lr=1e-3, weight_decay=1e-2, dtype=torch.float64, seed=42
