@@ -144,3 +144,27 @@ def test_copy_check_agreement_and_generation_pipeline_smoke(tmp_path: Path) -> N
     assert (tmp_path / "figs" / "m2_vae_copy_check.png").is_file()
     assert (tmp_path / "generated" / "m1_vae_conditional_100pct" / "images_uint8.npy").is_file()
     assert "copy_check" in res
+
+
+def _create_mini_dataset_and_splits(base_dir: Path) -> tuple[Path, Path]:
+    proc = base_dir / "processed"
+    splits = base_dir / "splits"
+    proc.mkdir(parents=True, exist_ok=True)
+    splits.mkdir(parents=True, exist_ok=True)
+
+    rng = np.random.default_rng(7)
+    imgs = rng.integers(10, 245, size=(100, 64, 64, 3), dtype=np.uint8)
+    lbls = np.repeat(np.arange(10, dtype=np.int64), 10)
+    np.save(proc / "images_uint8.npy", imgs)
+    np.save(proc / "labels.npy", lbls)
+
+    train_idx = np.concatenate([np.arange(c * 10, c * 10 + 6) for c in range(10)]).astype(np.int64)
+    train_10_idx = np.concatenate([np.arange(c * 10, c * 10 + 2) for c in range(10)]).astype(np.int64)
+    val_idx = np.array([c * 10 + 6 for c in range(10)], dtype=np.int64)
+    test_idx = np.array([c * 10 + 7 for c in range(10)], dtype=np.int64)
+
+    np.save(splits / "train_indices.npy", train_idx)
+    np.save(splits / "train_10pct_indices.npy", train_10_idx)
+    np.save(splits / "val_indices.npy", val_idx)
+    np.save(splits / "test_indices.npy", test_idx)
+    return proc, splits
