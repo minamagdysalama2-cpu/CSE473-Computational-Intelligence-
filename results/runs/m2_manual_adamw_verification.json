@@ -1,0 +1,83 @@
+{
+  "experiment_name": "m2_manual_adamw_verification",
+  "milestone": "milestone_2",
+  "owner": "member_3",
+  "status": "completed",
+  "seed": 42,
+  "num_steps": 60,
+  "lr": 0.001,
+  "betas": [
+    0.9,
+    0.999
+  ],
+  "eps": 1e-08,
+  "weight_decay": 0.01,
+  "max_abs_param_diff_float32": 3.0547380447387695e-07,
+  "checkpoints_every_10_steps": [
+    {
+      "step": 0,
+      "w00_torch": "0.19113463",
+      "w00_manual": "0.19113463",
+      "w00_diff": "0.000e+00",
+      "max_abs_param_diff": "0.000e+00",
+      "loss_torch": "2.32461619",
+      "loss_manual": "2.32461619"
+    },
+    {
+      "step": 10,
+      "w00_torch": "0.18112665",
+      "w00_manual": "0.18112665",
+      "w00_diff": "0.000e+00",
+      "max_abs_param_diff": "1.490e-08",
+      "loss_torch": "2.22455359",
+      "loss_manual": "2.22455359"
+    },
+    {
+      "step": 20,
+      "w00_torch": "0.17115209",
+      "w00_manual": "0.17115209",
+      "w00_diff": "0.000e+00",
+      "max_abs_param_diff": "1.322e-07",
+      "loss_torch": "2.11658955",
+      "loss_manual": "2.11658955"
+    },
+    {
+      "step": 30,
+      "w00_torch": "0.16115005",
+      "w00_manual": "0.16115005",
+      "w00_diff": "0.000e+00",
+      "max_abs_param_diff": "1.388e-07",
+      "loss_torch": "2.00826430",
+      "loss_manual": "2.00826430"
+    },
+    {
+      "step": 40,
+      "w00_torch": "0.15099910",
+      "w00_manual": "0.15099910",
+      "w00_diff": "0.000e+00",
+      "max_abs_param_diff": "1.660e-07",
+      "loss_torch": "1.89582598",
+      "loss_manual": "1.89582598"
+    },
+    {
+      "step": 50,
+      "w00_torch": "0.14058705",
+      "w00_manual": "0.14058705",
+      "w00_diff": "0.000e+00",
+      "max_abs_param_diff": "2.328e-07",
+      "loss_torch": "1.77702153",
+      "loss_manual": "1.77702177"
+    },
+    {
+      "step": 60,
+      "w00_torch": "0.12986013",
+      "w00_manual": "0.12986013",
+      "w00_diff": "0.000e+00",
+      "max_abs_param_diff": "3.055e-07",
+      "loss_torch": "1.65152156",
+      "loss_manual": "1.65152156"
+    }
+  ],
+  "table_path": "results/milestone_2/tables/table_2_2b_manual_adamw_verification.csv",
+  "figure_path": "results/milestone_2/figures/m2_manual_adamw_verification.png"
+}
