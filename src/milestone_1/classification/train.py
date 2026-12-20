@@ -77,7 +77,8 @@ def build_classifier_optimizer(
     if opt_name == "adamw":
         return optim.AdamW(params, lr=lr, weight_decay=weight_decay)
     if opt_name == "adam":
-        return optim.Adam(params, lr=lr, weight_decay=weight_decay)
+        betas = (float(cfg.get("beta1", 0.9)), float(cfg.get("beta2", 0.999)))
+        return optim.Adam(params, lr=lr, betas=betas, weight_decay=weight_decay)
     if opt_name == "sgd":
         momentum = float(cfg.get("momentum", 0.9))
         nesterov = bool(cfg.get("nesterov", True))
@@ -88,7 +89,8 @@ def build_classifier_optimizer(
         momentum = float(cfg.get("momentum", 0.0))
         return optim.RMSprop(params, lr=lr, momentum=momentum, weight_decay=weight_decay)
     if opt_name == "nadam":
-        return optim.NAdam(params, lr=lr, weight_decay=weight_decay)
+        betas = (float(cfg.get("beta1", 0.9)), float(cfg.get("beta2", 0.999)))
+        return optim.NAdam(params, lr=lr, betas=betas, weight_decay=weight_decay)
     raise ValueError(f"Unsupported optimizer {opt_name!r}.")
 
 

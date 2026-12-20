@@ -70,6 +70,20 @@ def _write_synthetic_splits(splits_dir: Path, n: int = 40) -> None:
     np.save(splits_dir / "test_indices.npy", np.arange(30, n, dtype=np.int64))
 
 
+def test_classifier_optimizer_accepts_adam_beta2_and_preserves_defaults() -> None:
+    for optimizer_name in ("adam", "nadam"):
+        model = torch.nn.Linear(2, 2)
+        default_optimizer = build_classifier_optimizer(
+            model, {"optimizer": optimizer_name, "learning_rate": 1e-3}
+        )
+        tuned_optimizer = build_classifier_optimizer(
+            model,
+            {"optimizer": optimizer_name, "learning_rate": 1e-3, "beta2": 0.99},
+        )
+        assert default_optimizer.defaults["betas"] == (0.9, 0.999)
+        assert tuned_optimizer.defaults["betas"] == (0.9, 0.99)
+
+
 def test_classification_metrics_all_classes_and_absent_class() -> None:
     # All 10 classes present: 8/10 correct -> top1_accuracy == 0.8
     y_true = np.arange(10, dtype=np.int64)
