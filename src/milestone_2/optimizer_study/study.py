@@ -34,7 +34,7 @@ OPTIMIZER_SETTING_DEFAULTS: dict[str, float] = {
     "rmsprop": 0.0,
     "adam": 0.999,
     "nadam": 0.999,
-    "adamw": 1e-4,
+    "adamw": 1e-2,
 }
 
 
@@ -955,7 +955,7 @@ def run_optimizer_study(
     device_preference: Optional[str] = None,
     evaluate_test: bool = False,
 ) -> dict[str, Any]:
-    """Execute the 5-optimizer x 3-LR sweep and 3-seed replication on the selected classifier."""
+    """Execute the five-LR-per-optimizer sweep and replicate its overall winner."""
     raw_study = load_yaml_config(study_config_path)
     selected = load_yaml_config(selected_classifier_path)
     base_proto = _build_base_protocol(raw_study, selected)
