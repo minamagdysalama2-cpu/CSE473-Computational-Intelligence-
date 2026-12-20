@@ -1,0 +1,48 @@
+{
+  "experiment_name": "m2_optimizer_study_summary",
+  "milestone": "milestone_2",
+  "owner": "member_2",
+  "status": "completed",
+  "created_at_utc": "2026-12-17T20:17:07.082848+00:00",
+  "git_commit": "a2a2ecb51a09fd757a6d5594bb16e9b90405e2f0",
+  "seed": 42,
+  "config": {
+    "study_config": "/tmp/opt_fast.yaml",
+    "selected_classifier": "configs/milestone_2/selected_classifier.yaml"
+  },
+  "hardware": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "torch_version": "2.14.1+cu130",
+    "python_version": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu_total_memory_mb": 81152.75
+  },
+  "training_time_sec": 1360.7133,
+  "peak_gpu_memory_mb": 1813.28,
+  "final_metrics": {
+    "optimizer": "nadam",
+    "learning_rate": 0.001,
+    "seeds": [
+      42,
+      123,
+      456
+    ],
+    "num_seeds": 3,
+    "val_top1_accuracy_mean": 0.888532,
+    "val_top1_accuracy_std": 0.00582,
+    "val_macro_f1_mean": 0.886428,
+    "val_macro_f1_std": 0.005843,
+    "steps_to_90pct_mean": 1266.67,
+    "steps_to_90pct_std": 169.97,
+    "training_time_sec_mean": 93.558,
+    "training_time_sec_std": 0.41,
+    "best_seed": 42,
+    "best_checkpoint_path": "/content/repo/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
+    "best_checkpoint_sha256": "ffd390d0950d596e57e0af1098ad5d5bd1ad2e71c33d88120427d0a17318df6c"
+  },
+  "history": [],
+  "checkpoint_path": "/content/repo/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
+  "checkpoint_sha256": "ffd390d0950d596e57e0af1098ad5d5bd1ad2e71c33d88120427d0a17318df6c",
+  "notes": ""
+}

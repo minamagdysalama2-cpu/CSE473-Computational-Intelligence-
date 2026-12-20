@@ -1,0 +1,172 @@
+{
+  "selection_metric": "val_macro_f1",
+  "base_seed": 42,
+  "per_optimizer": {
+    "sgd": {
+      "learning_rate": 0.03,
+      "parameter": "momentum",
+      "selected_value": 0.95,
+      "selected_experiment_name": "m2_opt_sgd_lr_3em02_momentum_0p95_seed42",
+      "selected_candidate_type": "setting",
+      "candidates": [
+        {
+          "experiment_name": "m2_opt_sgd_lr_3em02_seed42",
+          "candidate_type": "baseline",
+          "parameter_value": 0.9,
+          "val_top1_accuracy": 0.842021,
+          "val_macro_f1": 0.83915,
+          "checkpoint_sha256": "47960e3924ca798f4dc669b9b16f4241c2c3a6f7aaa15c9260cd39649fe81fb9"
+        },
+        {
+          "experiment_name": "m2_opt_sgd_lr_3em02_momentum_0p8_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.8,
+          "val_top1_accuracy": 0.792302,
+          "val_macro_f1": 0.788828,
+          "checkpoint_sha256": "e661da68b48405c556b31e39890522191703290e44ed0c9cbaed83fa864e0f22"
+        },
+        {
+          "experiment_name": "m2_opt_sgd_lr_3em02_momentum_0p95_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.95,
+          "val_top1_accuracy": 0.868484,
+          "val_macro_f1": 0.86476,
+          "checkpoint_sha256": "bd78c79f4575472c943f375b2c0258e4d8fbbc086cf5e4f0d7b50e227c0052ba"
+        }
+      ]
+    },
+    "rmsprop": {
+      "learning_rate": 0.001,
+      "parameter": "momentum",
+      "selected_value": 0.5,
+      "selected_experiment_name": "m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42",
+      "selected_candidate_type": "setting",
+      "candidates": [
+        {
+          "experiment_name": "m2_opt_rmsprop_lr_1em03_seed42",
+          "candidate_type": "baseline",
+          "parameter_value": 0.0,
+          "val_top1_accuracy": 0.869286,
+          "val_macro_f1": 0.865913,
+          "checkpoint_sha256": "f3b202917273469db14fdab34b70abc8620e242f3629dcb34a05858d2198199b"
+        },
+        {
+          "experiment_name": "m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.5,
+          "val_top1_accuracy": 0.874098,
+          "val_macro_f1": 0.870469,
+          "checkpoint_sha256": "7f21f6a2c546e496d56f29dc2cd3851ddf2a3142cb87e73a7519082dac580e6c"
+        },
+        {
+          "experiment_name": "m2_opt_rmsprop_lr_1em03_momentum_0p9_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.9,
+          "val_top1_accuracy": 0.846832,
+          "val_macro_f1": 0.843913,
+          "checkpoint_sha256": "0c108a841616613f2f7f66feea16bf6e67aa08492ea7a54f2edeef1cef15e358"
+        }
+      ]
+    },
+    "adam": {
+      "learning_rate": 0.001,
+      "parameter": "beta2",
+      "selected_value": 0.99,
+      "selected_experiment_name": "m2_opt_adam_lr_1em03_beta2_0p99_seed42",
+      "selected_candidate_type": "setting",
+      "candidates": [
+        {
+          "experiment_name": "m2_opt_adam_lr_1em03_seed42",
+          "candidate_type": "baseline",
+          "parameter_value": 0.999,
+          "val_top1_accuracy": 0.878107,
+          "val_macro_f1": 0.875747,
+          "checkpoint_sha256": "1ec02f1ec74794f7c1daee94ccbcfc61cfa99dc560eb14f414df69abf3b36fbd"
+        },
+        {
+          "experiment_name": "m2_opt_adam_lr_1em03_beta2_0p99_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.99,
+          "val_top1_accuracy": 0.884523,
+          "val_macro_f1": 0.881853,
+          "checkpoint_sha256": "6ec0562407551628582795e034befa7442d0190dbfc2ac09dde3d538df452a82"
+        },
+        {
+          "experiment_name": "m2_opt_adam_lr_1em03_beta2_0p9999_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.9999,
+          "val_top1_accuracy": 0.882117,
+          "val_macro_f1": 0.880507,
+          "checkpoint_sha256": "9512e8d3f65eade815e6db712f80366c5aa67441e4484ee15eeffd2c62c7fd32"
+        }
+      ]
+    },
+    "nadam": {
+      "learning_rate": 0.001,
+      "parameter": "beta2",
+      "selected_value": 0.99,
+      "selected_experiment_name": "m2_opt_nadam_lr_1em03_beta2_0p99_seed42",
+      "selected_candidate_type": "setting",
+      "candidates": [
+        {
+          "experiment_name": "m2_opt_nadam_lr_1em03_seed42",
+          "candidate_type": "baseline",
+          "parameter_value": 0.999,
+          "val_top1_accuracy": 0.894146,
+          "val_macro_f1": 0.892405,
+          "checkpoint_sha256": "ffd390d0950d596e57e0af1098ad5d5bd1ad2e71c33d88120427d0a17318df6c"
+        },
+        {
+          "experiment_name": "m2_opt_nadam_lr_1em03_beta2_0p99_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.99,
+          "val_top1_accuracy": 0.899759,
+          "val_macro_f1": 0.897438,
+          "checkpoint_sha256": "5359e7211886e42cbcf024383564b84a11d2b94661aba34f4a219c149aaad20b"
+        },
+        {
+          "experiment_name": "m2_opt_nadam_lr_1em03_beta2_0p9999_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.9999,
+          "val_top1_accuracy": 0.893344,
+          "val_macro_f1": 0.890929,
+          "checkpoint_sha256": "253513fbdd064c8bc74a93f6b161ad0882a6aa6c0dd73635315bab9e2671501f"
+        }
+      ]
+    },
+    "adamw": {
+      "learning_rate": 0.001,
+      "parameter": "weight_decay",
+      "selected_value": 0.0001,
+      "selected_experiment_name": "m2_opt_adamw_lr_1em03_seed42",
+      "selected_candidate_type": "baseline",
+      "candidates": [
+        {
+          "experiment_name": "m2_opt_adamw_lr_1em03_seed42",
+          "candidate_type": "baseline",
+          "parameter_value": 0.0001,
+          "val_top1_accuracy": 0.886127,
+          "val_macro_f1": 0.884007,
+          "checkpoint_sha256": "761c32c89f50d3eb19431b0cb4bab9248cb9e80762a412eaabecf33815bfc1af"
+        },
+        {
+          "experiment_name": "m2_opt_adamw_lr_1em03_weight_decay_1em05_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 1e-05,
+          "val_top1_accuracy": 0.880513,
+          "val_macro_f1": 0.87777,
+          "checkpoint_sha256": "0c8b9af7c9723b4dde9e82e4a29e84a7b4fdf60cec375993d65d9358b2d6a844"
+        },
+        {
+          "experiment_name": "m2_opt_adamw_lr_1em03_weight_decay_0p001_seed42",
+          "candidate_type": "setting",
+          "parameter_value": 0.001,
+          "val_top1_accuracy": 0.884523,
+          "val_macro_f1": 0.881404,
+          "checkpoint_sha256": "179bd3c7df822b833b7778b8dab37b329cc0164203839a475ad4e577e740c82a"
+        }
+      ]
+    }
+  },
+  "table_path": "/content/drive/MyDrive/optimizer_steps/results/milestone_2/tables/table_2_6_optimizer_settings.csv"
+}

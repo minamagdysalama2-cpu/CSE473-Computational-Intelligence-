@@ -1,0 +1,4 @@
+experiment_name,model,val_top1_accuracy,val_macro_f1,val_loss,total_params,best_step,training_time_sec,peak_gpu_memory_mb,inference_ms_per_image,checkpoint_path,checkpoint_sha256
+m2_residual_cnn_seed42,residual_cnn,0.842823,0.839864,0.485586,2797610,2800,153.3825,1503.85,0.235176,checkpoints/milestone_2/advanced_classifiers/m2_residual_cnn_seed42_best.pt,240b8e474ebeb177772e315a06352ee4bd8b95ac0f6c71d26ddd078c6efa2458
+m2_efficient_cnn_seed42,efficient_cnn,0.805132,0.802891,0.585738,899850,3000,234.586,4126.52,0.387775,checkpoints/milestone_2/advanced_classifiers/m2_efficient_cnn_seed42_best.pt,b73891b7a1c6f5ae262c5d0f096e4e357d403d5a07f68403196ad7de89fa8841
+m2_small_vit_seed42,small_vit,0.649559,0.643647,1.060504,2129866,2200,137.1264,414.87,0.345113,checkpoints/milestone_2/advanced_classifiers/m2_small_vit_seed42_best.pt,b60d6a5901dca1e17c3320d51e04c540ea0af11f6db97fa94c5d6ad86c008310

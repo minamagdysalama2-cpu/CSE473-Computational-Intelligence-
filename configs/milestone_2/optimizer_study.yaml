@@ -1,1 +1,76 @@
-# Optimizer study configuration placeholder.
+# Milestone 2 Step 2 — Five-Optimizer LR Study Configuration (Slides 15–19)
+owner: "member_4"
+milestone: "milestone_2"
+framework: "pytorch"
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  num_workers: 0
+  pin_memory: true
+
+training_protocol:
+  seed: 42
+  batch_size: 128
+  max_steps: 3000
+  eval_every_steps: 100
+  early_stopping_metric: "val_macro_f1"
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0005
+  grad_clip_norm: 1.0
+  use_amp: true
+  scheduler: "cosine"
+  min_lr: 0.000001
+  checkpoint_dir: "checkpoints/milestone_2/optimizer_study_full_grid"
+  runs_dir: "results/runs/optimizer_study_full_grid"
+  checkpoints_registry: "results/checkpoints_optimizer_study_full_grid.csv"
+
+replication_seeds: [42, 123, 456]
+
+# Five log-spaced learning rates per optimizer; isolated paths preserve the earlier pilot records.
+optimizers:
+  sgd:
+    momentum: 0.9
+    nesterov: true
+    weight_decay: 0.0
+    learning_rates: [0.001, 0.003, 0.01, 0.03, 0.1]
+  rmsprop:
+    momentum: 0.0
+    weight_decay: 0.0
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
+  adam:
+    weight_decay: 0.0
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
+  nadam:
+    weight_decay: 0.0
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
+  adamw:
+    weight_decay: 0.01
+    learning_rates: [0.00003, 0.0001, 0.0003, 0.001, 0.003]
+
+setting_sweeps:
+  sgd:
+    parameter: momentum
+    values: [0.8, 0.95]
+  rmsprop:
+    parameter: momentum
+    values: [0.5, 0.9]
+  adam:
+    parameter: beta2
+    values: [0.99, 0.9999]
+  nadam:
+    parameter: beta2
+    values: [0.99, 0.9999]
+  adamw:
+    parameter: weight_decay
+    values: [0.00001, 0.001]
+
+artifacts:
+  table_out: "results/milestone_2/tables/table_2_2_optimizers.csv"
+  lr_figure_out: "results/milestone_2/figures/m2_optimizer_val_acc_vs_lr.png"
+  seed_figure_out: "results/milestone_2/figures/m2_best_optimizer_curves.png"
+  summary_out: "results/milestone_2/optimizer_study_summary.json"
+  setting_sweep_table_out: "results/milestone_2/tables/table_2_6_optimizer_settings.csv"
+  setting_sweep_summary_out: "results/milestone_2/optimizer_setting_sweep_summary.json"
+  seed_replication_table_out: "results/milestone_2/tables/table_2_4_optimizer_seed_replication.csv"
+  seed_replication_summary_out: "results/milestone_2/optimizer_seed_replication_summary.json"

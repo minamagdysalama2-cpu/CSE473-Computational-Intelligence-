@@ -1,0 +1,286 @@
+{
+  "selection_metric": "val_macro_f1_mean",
+  "base_seed": 42,
+  "replication_seeds": [
+    42,
+    123,
+    456
+  ],
+  "best_optimizer": "nadam",
+  "best_optimizer_learning_rate": 0.001,
+  "best_optimizer_setting_parameter": "beta2",
+  "best_optimizer_setting_value": 0.99,
+  "per_optimizer": {
+    "sgd": {
+      "selected_learning_rate": 0.03,
+      "grid_winner_experiment_name": "m2_opt_sgd_lr_3em02_seed42",
+      "selected_experiment_name": "m2_opt_sgd_lr_3em02_momentum_0p95_seed42",
+      "selected_setting_parameter": "momentum",
+      "selected_setting_value": 0.95,
+      "replication": {
+        "optimizer": "sgd",
+        "learning_rate": 0.03,
+        "seeds": [
+          42,
+          123,
+          456
+        ],
+        "num_seeds": 3,
+        "val_top1_accuracy_mean": 0.868752,
+        "val_top1_accuracy_std": 0.001648,
+        "val_macro_f1_mean": 0.865815,
+        "val_macro_f1_std": 0.001826,
+        "steps_to_90pct_mean": 1233.33,
+        "steps_to_90pct_std": 94.28,
+        "training_time_sec_mean": 296.419,
+        "training_time_sec_std": 6.597,
+        "best_seed": 456,
+        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_sgd_lr_3em02_momentum_0p95_seed456_best.pt",
+        "best_checkpoint_sha256": "bea8e85be05a7080042127210ffa73f15c6f2a1dfdc62e60df1d1d85b1ae6aa1"
+      },
+      "seed_runs": [
+        {
+          "experiment_name": "m2_opt_sgd_lr_3em02_momentum_0p95_seed42",
+          "seed": 42,
+          "val_top1_accuracy": 0.868484,
+          "val_macro_f1": 0.86476,
+          "best_step": 2800,
+          "checkpoint_sha256": "bd78c79f4575472c943f375b2c0258e4d8fbbc086cf5e4f0d7b50e227c0052ba"
+        },
+        {
+          "experiment_name": "m2_opt_sgd_lr_3em02_momentum_0p95_seed123",
+          "seed": 123,
+          "val_top1_accuracy": 0.866881,
+          "val_macro_f1": 0.864301,
+          "best_step": 2900,
+          "checkpoint_sha256": "8241c13253bb08a3901f84152440493ac9e8efc65c9af867c399f5049734c2d7"
+        },
+        {
+          "experiment_name": "m2_opt_sgd_lr_3em02_momentum_0p95_seed456",
+          "seed": 456,
+          "val_top1_accuracy": 0.87089,
+          "val_macro_f1": 0.868384,
+          "best_step": 2800,
+          "checkpoint_sha256": "bea8e85be05a7080042127210ffa73f15c6f2a1dfdc62e60df1d1d85b1ae6aa1"
+        }
+      ]
+    },
+    "rmsprop": {
+      "selected_learning_rate": 0.001,
+      "grid_winner_experiment_name": "m2_opt_rmsprop_lr_1em03_seed42",
+      "selected_experiment_name": "m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42",
+      "selected_setting_parameter": "momentum",
+      "selected_setting_value": 0.5,
+      "replication": {
+        "optimizer": "rmsprop",
+        "learning_rate": 0.001,
+        "seeds": [
+          42,
+          123,
+          456
+        ],
+        "num_seeds": 3,
+        "val_top1_accuracy_mean": 0.86688,
+        "val_top1_accuracy_std": 0.007083,
+        "val_macro_f1_mean": 0.864246,
+        "val_macro_f1_std": 0.006498,
+        "steps_to_90pct_mean": 1700.0,
+        "steps_to_90pct_std": 141.42,
+        "training_time_sec_mean": 294.266,
+        "training_time_sec_std": 3.195,
+        "best_seed": 42,
+        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42_best.pt",
+        "best_checkpoint_sha256": "7f21f6a2c546e496d56f29dc2cd3851ddf2a3142cb87e73a7519082dac580e6c"
+      },
+      "seed_runs": [
+        {
+          "experiment_name": "m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42",
+          "seed": 42,
+          "val_top1_accuracy": 0.874098,
+          "val_macro_f1": 0.870469,
+          "best_step": 2800,
+          "checkpoint_sha256": "7f21f6a2c546e496d56f29dc2cd3851ddf2a3142cb87e73a7519082dac580e6c"
+        },
+        {
+          "experiment_name": "m2_opt_rmsprop_lr_1em03_momentum_0p5_seed123",
+          "seed": 123,
+          "val_top1_accuracy": 0.857257,
+          "val_macro_f1": 0.855279,
+          "best_step": 2800,
+          "checkpoint_sha256": "09ef319407936e6c406ca61bfcf3dc2a5cebec5f53b70ba9d4b5298d03d43640"
+        },
+        {
+          "experiment_name": "m2_opt_rmsprop_lr_1em03_momentum_0p5_seed456",
+          "seed": 456,
+          "val_top1_accuracy": 0.869286,
+          "val_macro_f1": 0.866989,
+          "best_step": 2800,
+          "checkpoint_sha256": "f4c731dbc6be6ed9372e15b1b4f0323861d1395e9242f6cdba5433054374a8dd"
+        }
+      ]
+    },
+    "adam": {
+      "selected_learning_rate": 0.001,
+      "grid_winner_experiment_name": "m2_opt_adam_lr_1em03_seed42",
+      "selected_experiment_name": "m2_opt_adam_lr_1em03_beta2_0p99_seed42",
+      "selected_setting_parameter": "beta2",
+      "selected_setting_value": 0.99,
+      "replication": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "seeds": [
+          42,
+          123,
+          456
+        ],
+        "num_seeds": 3,
+        "val_top1_accuracy_mean": 0.882384,
+        "val_top1_accuracy_std": 0.001648,
+        "val_macro_f1_mean": 0.880194,
+        "val_macro_f1_std": 0.001448,
+        "steps_to_90pct_mean": 1466.67,
+        "steps_to_90pct_std": 124.72,
+        "training_time_sec_mean": 297.825,
+        "training_time_sec_std": 2.294,
+        "best_seed": 42,
+        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_adam_lr_1em03_beta2_0p99_seed42_best.pt",
+        "best_checkpoint_sha256": "6ec0562407551628582795e034befa7442d0190dbfc2ac09dde3d538df452a82"
+      },
+      "seed_runs": [
+        {
+          "experiment_name": "m2_opt_adam_lr_1em03_beta2_0p99_seed42",
+          "seed": 42,
+          "val_top1_accuracy": 0.884523,
+          "val_macro_f1": 0.881853,
+          "best_step": 2800,
+          "checkpoint_sha256": "6ec0562407551628582795e034befa7442d0190dbfc2ac09dde3d538df452a82"
+        },
+        {
+          "experiment_name": "m2_opt_adam_lr_1em03_beta2_0p99_seed123",
+          "seed": 123,
+          "val_top1_accuracy": 0.880513,
+          "val_macro_f1": 0.878324,
+          "best_step": 2600,
+          "checkpoint_sha256": "4ed04ef90bcdc705a000c34c40c68e672cf74444d25b80c489540f8b23947749"
+        },
+        {
+          "experiment_name": "m2_opt_adam_lr_1em03_beta2_0p99_seed456",
+          "seed": 456,
+          "val_top1_accuracy": 0.882117,
+          "val_macro_f1": 0.880406,
+          "best_step": 2700,
+          "checkpoint_sha256": "b3a75efb02f0f8e04b58bbba7895c36256c20be33d283a0a112d67cdb126f984"
+        }
+      ]
+    },
+    "nadam": {
+      "selected_learning_rate": 0.001,
+      "grid_winner_experiment_name": "m2_opt_nadam_lr_1em03_seed42",
+      "selected_experiment_name": "m2_opt_nadam_lr_1em03_beta2_0p99_seed42",
+      "selected_setting_parameter": "beta2",
+      "selected_setting_value": 0.99,
+      "replication": {
+        "optimizer": "nadam",
+        "learning_rate": 0.001,
+        "seeds": [
+          42,
+          123,
+          456
+        ],
+        "num_seeds": 3,
+        "val_top1_accuracy_mean": 0.888532,
+        "val_top1_accuracy_std": 0.010719,
+        "val_macro_f1_mean": 0.886185,
+        "val_macro_f1_std": 0.010657,
+        "steps_to_90pct_mean": 1233.33,
+        "steps_to_90pct_std": 124.72,
+        "training_time_sec_mean": 301.832,
+        "training_time_sec_std": 0.919,
+        "best_seed": 42,
+        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_beta2_0p99_seed42_best.pt",
+        "best_checkpoint_sha256": "5359e7211886e42cbcf024383564b84a11d2b94661aba34f4a219c149aaad20b"
+      },
+      "seed_runs": [
+        {
+          "experiment_name": "m2_opt_nadam_lr_1em03_beta2_0p99_seed42",
+          "seed": 42,
+          "val_top1_accuracy": 0.899759,
+          "val_macro_f1": 0.897438,
+          "best_step": 2800,
+          "checkpoint_sha256": "5359e7211886e42cbcf024383564b84a11d2b94661aba34f4a219c149aaad20b"
+        },
+        {
+          "experiment_name": "m2_opt_nadam_lr_1em03_beta2_0p99_seed123",
+          "seed": 123,
+          "val_top1_accuracy": 0.89174,
+          "val_macro_f1": 0.889241,
+          "best_step": 2600,
+          "checkpoint_sha256": "585ad8cc305462681c3b8e322933b6c9bdda78c59aeaf9564bbde69baa6275e3"
+        },
+        {
+          "experiment_name": "m2_opt_nadam_lr_1em03_beta2_0p99_seed456",
+          "seed": 456,
+          "val_top1_accuracy": 0.874098,
+          "val_macro_f1": 0.871877,
+          "best_step": 2900,
+          "checkpoint_sha256": "8c5c816ced996b731383cb13ef2f8efe57676c476b59331254b975bc6549ec40"
+        }
+      ]
+    },
+    "adamw": {
+      "selected_learning_rate": 0.001,
+      "grid_winner_experiment_name": "m2_opt_adamw_lr_1em03_seed42",
+      "selected_experiment_name": "m2_opt_adamw_lr_1em03_seed42",
+      "selected_setting_parameter": "weight_decay",
+      "selected_setting_value": 0.0001,
+      "replication": {
+        "optimizer": "adamw",
+        "learning_rate": 0.001,
+        "seeds": [
+          42,
+          123,
+          456
+        ],
+        "num_seeds": 3,
+        "val_top1_accuracy_mean": 0.882919,
+        "val_top1_accuracy_std": 0.003403,
+        "val_macro_f1_mean": 0.880307,
+        "val_macro_f1_std": 0.003673,
+        "steps_to_90pct_mean": 1433.33,
+        "steps_to_90pct_std": 169.97,
+        "training_time_sec_mean": 301.476,
+        "training_time_sec_std": 2.916,
+        "best_seed": 42,
+        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_adamw_lr_1em03_seed42_best.pt",
+        "best_checkpoint_sha256": "d17b9c9a65948bde722887c02fb75c9006ea23759ee794819791c68d99975385"
+      },
+      "seed_runs": [
+        {
+          "experiment_name": "m2_opt_adamw_lr_1em03_seed42",
+          "seed": 42,
+          "val_top1_accuracy": 0.885325,
+          "val_macro_f1": 0.882973,
+          "best_step": 2800,
+          "checkpoint_sha256": "d17b9c9a65948bde722887c02fb75c9006ea23759ee794819791c68d99975385"
+        },
+        {
+          "experiment_name": "m2_opt_adamw_lr_1em03_seed123",
+          "seed": 123,
+          "val_top1_accuracy": 0.878107,
+          "val_macro_f1": 0.875113,
+          "best_step": 2600,
+          "checkpoint_sha256": "e3647ce083e86c7ca0619d69ff153702e0cca369ee494505ca7b5874c6239e9c"
+        },
+        {
+          "experiment_name": "m2_opt_adamw_lr_1em03_seed456",
+          "seed": 456,
+          "val_top1_accuracy": 0.885325,
+          "val_macro_f1": 0.882835,
+          "best_step": 2800,
+          "checkpoint_sha256": "50d44747ca33a9fa388b92aef7887a15ccc3c629585adfc6d726b8bcf4a87d88"
+        }
+      ]
+    }
+  },
+  "table_path": "/content/drive/MyDrive/optimizer_steps/results/milestone_2/tables/table_2_4_optimizer_seed_replication.csv"
+}

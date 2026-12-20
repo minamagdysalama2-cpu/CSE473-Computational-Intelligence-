@@ -1,0 +1,46 @@
+owner: member_2
+milestone: milestone_2
+selection_metric: val_macro_f1
+selected_model: residual_cnn
+selected_experiment_name: m2_residual_cnn_seed42
+checkpoint_path: checkpoints/milestone_2/advanced_classifiers/m2_residual_cnn_seed42_best.pt
+checkpoint_sha256: 240b8e474ebeb177772e315a06352ee4bd8b95ac0f6c71d26ddd078c6efa2458
+val_macro_f1: 0.839864
+val_top1_accuracy: 0.842823
+model_config:
+  model_type: residual_cnn
+  num_classes: 10
+  in_channels: 3
+  stem_channels: 32
+  stage_channels:
+  - 32
+  - 64
+  - 128
+  - 256
+  blocks_per_stage:
+  - 2
+  - 2
+  - 2
+  - 2
+  dropout: 0.0
+augmentation:
+  random_horizontal_flip_p: 0.5
+  random_crop_size: 64
+  random_crop_padding: 4
+  random_crop_padding_mode: reflect
+training_protocol:
+  seed: 42
+  batch_size: 128
+  max_steps: 3000
+  eval_every_steps: 100
+  early_stopping_metric: val_macro_f1
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0005
+  grad_clip_norm: 1.0
+  use_amp: true
+  scheduler: cosine
+  min_lr: 1.0e-06
+  processed_dir: data/processed
+  splits_dir: data/splits
+  num_workers: 0
+  pin_memory: true
