@@ -108,6 +108,7 @@ def _load_setting_run_record(
     parameter: str,
     value: float,
     seed: int,
+    verify_checkpoint: bool = True,
 ) -> dict[str, Any]:
     if not path.is_file():
         raise FileNotFoundError(f"Missing completed optimizer setting run record: {path}")
@@ -131,7 +132,8 @@ def _load_setting_run_record(
     metrics = record.get("final_metrics", {})
     if "val_macro_f1" not in metrics or "val_top1_accuracy" not in metrics:
         raise ValueError(f"Completed setting run is missing required validation metrics: {path}")
-    _verify_optimizer_checkpoint(record)
+    if verify_checkpoint:
+        _verify_optimizer_checkpoint(record)
     return record
 
 
@@ -333,7 +335,6 @@ def run_optimizer_setting_sweeps(
             learning_rates=[float(value) for value in optimizer_config["learning_rates"]],
             seed=base_seed,
         )
-        _verify_optimizer_checkpoint(best_lr_record)
         best_lr = float(best_lr_record["config"]["learning_rate"])
         baseline_value = float(
             best_lr_record["config"].get(parameter, OPTIMIZER_SETTING_DEFAULTS[optimizer])
@@ -530,7 +531,6 @@ def run_optimizer_seed_replications(
             seed=base_seed,
         )
         best_lr = float(best_grid_record["config"]["learning_rate"])
-        _verify_optimizer_checkpoint(best_grid_record)
         if setting_sweeps:
             parameter, values = _setting_spec(setting_sweeps, optimizer)
             baseline_value = float(
@@ -572,6 +572,43 @@ def run_optimizer_seed_replications(
             ),
         )
         selected_is_setting = candidate_type == "setting"
+        if not Path(str(selected_record.get("checkpoint_path", ""))).is_file():
+            experiment_name = str(selected_record["experiment_name"])
+            run_config = dict(selected_record["config"])
+            run_config.update(
+                {
+                    "seed": base_seed,
+                    "experiment_name": experiment_name,
+                    "runs_dir": str(output_runs_dir),
+                    "checkpoint_dir": str(output_checkpoint_dir),
+                    "checkpoints_registry": str(output_registry),
+                }
+            )
+            set_global_seed(base_seed)
+            run_advanced_classifier(
+                run_config,
+                images=images,
+                labels=labels,
+                device_preference=device_preference,
+            )
+            if selected_is_setting:
+                selected_record = _load_setting_run_record(
+                    output_runs_dir / f"{experiment_name}.json",
+                    optimizer=optimizer,
+                    learning_rate=best_lr,
+                    parameter=str(selected_parameter),
+                    value=float(selected_value),
+                    seed=base_seed,
+                )
+            else:
+                selected_record = _load_optimizer_run_record(
+                    output_runs_dir / f"{experiment_name}.json",
+                    optimizer=optimizer,
+                    learning_rate=best_lr,
+                    seed=base_seed,
+                )
+            _verify_optimizer_checkpoint(selected_record)
+
         seed_records: list[dict[str, Any]] = [selected_record]
         for seed in replication_seeds:
             if seed == base_seed:
@@ -595,6 +632,7 @@ def run_optimizer_seed_replications(
                         parameter=str(selected_parameter),
                         value=float(selected_value),
                         seed=seed,
+                        verify_checkpoint=False,
                     )
                 else:
                     record = _load_optimizer_run_record(
@@ -603,9 +641,10 @@ def run_optimizer_seed_replications(
                         learning_rate=best_lr,
                         seed=seed,
                     )
+                if Path(str(record.get("checkpoint_path", ""))).is_file():
                     _verify_optimizer_checkpoint(record)
-                seed_records.append(record)
-                continue
+                    seed_records.append(record)
+                    continue
 
             run_config = dict(selected_record["config"])
             run_config["seed"] = seed

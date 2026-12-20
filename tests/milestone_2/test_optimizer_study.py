@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from pathlib import Path
 
 import numpy as np
@@ -179,6 +180,12 @@ def test_optimizer_study_five_optimizers_and_test_eval_smoke(tmp_path: Path) -> 
     assert len(rows) == 10
 
     replication_output = tmp_path / "persistent"
+    for run_path in (tmp_path / "runs").glob("m2_opt_sgd_*_seed42.json"):
+        run_record = json.loads(run_path.read_text(encoding="utf-8"))
+        checkpoint = Path(run_record["checkpoint_path"])
+        if checkpoint.is_file():
+            checkpoint.unlink()
+
     setting_sweep = run_optimizer_setting_sweeps(
         study_path,
         selected_path,
