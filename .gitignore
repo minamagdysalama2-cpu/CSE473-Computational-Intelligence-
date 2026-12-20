@@ -53,7 +53,3 @@ checkpoints/*.safetensors
 !data/splits/*.json
 !data/splits/*.csv
 !data/splits/*.npy
-
-# Ignore local binary report exports (.pdf / .docx); keep Markdown & generator scripts tracked
-report/**/*.pdf
-report/**/*.docx
