@@ -1,1 +1,48 @@
-# VAE-GAN configuration placeholder.
+# Milestone 2 Step 4 — Autoencoder + From-Scratch Discriminator / VAE-GAN (Slides 28–34)
+owner: "member_2"
+milestone: "milestone_2"
+experiment_name: "m2_vae_gan"
+seed: 42
+epochs: 40
+batch_size: 128
+num_workers: 0
+pin_memory: true
+use_amp: true
+grad_clip_norm: 5.0
+d_steps_per_g: 1
+
+processed_dir: "data/processed"
+splits_dir: "data/splits"
+checkpoint_dir: "checkpoints/milestone_2/vae_gan"
+runs_dir: "results/runs"
+figures_dir: "results/milestone_2/figures"
+
+vae_model:
+  latent_dim: 128
+  channels: [64, 128, 256, 512]
+  image_size: 64
+  in_channels: 3
+  use_residual: true
+
+# Matches Slide 29 (~2.76M weights): 4x (4x4 stride-2 conv -> LeakyReLU 0.2) + Linear(8192, 1)
+discriminator:
+  in_channels: 3
+  image_size: 64
+  channels: [64, 128, 256, 512]
+  leaky_slope: 0.2
+  use_spectral_norm: true
+
+# Strictly zero pretrained perceptual losses / LPIPS
+losses:
+  recon_loss_type: "mse"
+  lambda_recon: 1.0
+  beta_kl: 1.0
+  lambda_adv: 2.0
+  lambda_fm: 5.0
+  real_label_smoothing: 0.9
+  use_prior_fake_for_d: true
+
+optimizer:
+  lr_g: 0.0002
+  lr_d: 0.0001
+  betas: [0.5, 0.999]

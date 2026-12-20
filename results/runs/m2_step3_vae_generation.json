@@ -1,0 +1,231 @@
+{
+  "experiment_name": "m2_step3_vae_generation",
+  "milestone": "milestone_2",
+  "owner": "member_2",
+  "status": "completed",
+  "created_at_utc": "2026-12-17T20:21:48.211024+00:00",
+  "git_commit": "a2a2ecb51a09fd757a6d5594bb16e9b90405e2f0",
+  "seed": 42,
+  "config": {
+    "owner": "member_2",
+    "milestone": "milestone_2",
+    "framework": "pytorch",
+    "data": {
+      "processed_dir": "data/processed",
+      "splits_dir": "data/splits"
+    },
+    "selected_vae": {
+      "experiment_name": "vae_latent_128",
+      "checkpoint_path": "checkpoints/milestone_1/vae/vae_latent_128_best.pt",
+      "latent_dim": 128
+    },
+    "sampling": {
+      "seed": 42,
+      "prior_grid_count": 64,
+      "class_grid_per_class": 8,
+      "fid_num_samples": 5000,
+      "batch_size": 128,
+      "cov_mode": "full",
+      "shrinkage": 0.05,
+      "cov_reg_eps": 0.0001,
+      "output_root": "data/processed/generated"
+    },
+    "evaluation": {
+      "fid_reference_split": "train",
+      "fid_implementation": "torchvision_inception_v3_pool3",
+      "copy_check_samples": 256,
+      "figures_dir": "results/milestone_2/figures",
+      "runs_dir": "results/runs"
+    }
+  },
+  "hardware": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "torch_version": "2.14.1+cu130",
+    "python_version": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu_total_memory_mb": 81152.75
+  },
+  "training_time_sec": 73.1123,
+  "peak_gpu_memory_mb": 0.0,
+  "final_metrics": {
+    "copy_check": {
+      "num_checked": 256,
+      "train_pool_size": 11226,
+      "mean_nn_rmse": 0.137194,
+      "median_nn_rmse": 0.136057,
+      "min_nn_rmse": 0.086223,
+      "p05_nn_rmse": 0.105325,
+      "fraction_below_threshold": 0.0,
+      "threshold": 0.08,
+      "val_to_train_mean_nn_rmse": 0.180425,
+      "val_to_train_min_nn_rmse": 0.088203
+    },
+    "prior_num_samples": 5000,
+    "cond_num_samples": 5000,
+    "prior": {
+      "fid": 253.4919,
+      "kid_mean": 0.247782,
+      "kid_std": 0.003335,
+      "num_real": 11226,
+      "num_fake": 5000
+    },
+    "fitted_gaussian": {
+      "fid": 251.0193,
+      "kid_mean": 0.232261,
+      "kid_std": 0.003045,
+      "num_real": 11226,
+      "num_fake": 5000
+    },
+    "class_conditional": {
+      "fid": 244.2604,
+      "kid_mean": 0.222925,
+      "kid_std": 0.002793,
+      "num_real": 11226,
+      "num_fake": 5000
+    },
+    "classifier_agreement": {
+      "overall_agreement": 0.1902,
+      "macro_f1": 0.126719,
+      "num_samples": 5000,
+      "per_class_agreement": {
+        "0": 0.0,
+        "1": 0.528,
+        "2": 0.0,
+        "3": 0.004,
+        "4": 0.0,
+        "5": 0.348,
+        "6": 0.0,
+        "7": 0.522,
+        "8": 0.5,
+        "9": 0.0
+      },
+      "confusion_matrix": [
+        [
+          0,
+          120,
+          0,
+          0,
+          1,
+          4,
+          0,
+          114,
+          261,
+          0
+        ],
+        [
+          0,
+          264,
+          0,
+          0,
+          1,
+          1,
+          0,
+          94,
+          140,
+          0
+        ],
+        [
+          0,
+          261,
+          0,
+          7,
+          14,
+          44,
+          0,
+          44,
+          130,
+          0
+        ],
+        [
+          0,
+          234,
+          0,
+          2,
+          0,
+          12,
+          0,
+          60,
+          192,
+          0
+        ],
+        [
+          0,
+          173,
+          0,
+          0,
+          0,
+          12,
+          0,
+          52,
+          263,
+          0
+        ],
+        [
+          0,
+          222,
+          0,
+          7,
+          2,
+          174,
+          0,
+          38,
+          57,
+          0
+        ],
+        [
+          0,
+          50,
+          0,
+          0,
+          1,
+          7,
+          0,
+          114,
+          328,
+          0
+        ],
+        [
+          0,
+          91,
+          0,
+          1,
+          0,
+          2,
+          0,
+          261,
+          145,
+          0
+        ],
+        [
+          0,
+          178,
+          0,
+          0,
+          0,
+          11,
+          0,
+          61,
+          250,
+          0
+        ],
+        [
+          0,
+          87,
+          0,
+          0,
+          0,
+          3,
+          0,
+          56,
+          354,
+          0
+        ]
+      ]
+    }
+  },
+  "history": [],
+  "checkpoint_path": "checkpoints/milestone_1/vae/vae_latent_128_best.pt",
+  "checkpoint_sha256": "aea3e07c576cd648397eaa495a68c94174a9fce41bcaca9e52a8b628427ea3e3",
+  "notes": ""
+}

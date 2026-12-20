@@ -1,0 +1,48 @@
+owner: "member_2"
+milestone: "milestone_2"
+framework: "pytorch"
+num_classes: 10
+
+data:
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  num_workers: 0
+  pin_memory: true
+
+augmentation:
+  random_horizontal_flip_p: 0.5
+  random_crop_size: 64
+  random_crop_padding: 4
+  random_crop_padding_mode: "reflect"
+
+training_protocol:
+  seed: 456
+  batch_size: 128
+  max_steps: 3000
+  eval_every_steps: 100
+  early_stopping_metric: "val_macro_f1"
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.0005
+  max_hyperparameter_trials: 4
+  grad_clip_norm: 1.0
+  use_amp: true
+  save_every_steps: 500
+  optimizer: "adamw"
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  scheduler: "cosine"
+  min_lr: 0.000001
+  checkpoint_dir: "checkpoints/milestone_2/advanced_classifiers"
+  runs_dir: "results/runs"
+  checkpoints_registry: "results/checkpoints.csv"
+
+models:
+  efficient_cnn:
+    model_config:
+      model_type: "efficient_cnn"
+      num_classes: 10
+      in_channels: 3
+      stem_channels: 24
+      head_channels: 320
+      width_multiplier: 1.0
+      dropout: 0.2

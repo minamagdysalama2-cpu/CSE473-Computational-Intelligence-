@@ -53,7 +53,103 @@
 
 ---
 
-## Study 3 — Milestone 2: Small ViT Architecture Trials & Manual AdamW Verification
+## Study 3 — Milestone 2 Step 1: Three From-Scratch Advanced Classifiers
+
+- **Author:** Member 2
+- **Scope:** `configs/milestone_2/advanced_classifiers.yaml` (`residual_cnn`, `efficient_cnn`, `small_vit`)
+- **Dataset:** 11,226 `TRAIN` / 1,247 `VAL` (`64x64` RGB in `[0, 1]`), 3,000 steps, shared augmentation, at most 4 trials per classifier.
+
+### Predictions & Reasoning
+
+1. **Architecture Ranking on VAL Macro-F1 (`ResidualCNN` vs. `EfficientCNN` vs. `SmallViT`):**
+   - `ResidualCNN` (~2.80M parameters) is expected to achieve the highest `VAL` macro-F1 when trained from scratch on ~11.2k `64x64` images, because standard `3x3` convolutional inductive biases and dense skip connections optimize reliably within 3,000 steps.
+   - `EfficientCNN` (~0.90M parameters) is expected to achieve competitive accuracy with ~3x fewer weights and faster inference, trailing `ResidualCNN` slightly due to lower capacity.
+   - `SmallViT` (~2.13M parameters, 64 `8x8` patch tokens) lacks translation equivariance and locality priors; on 11.2k small images without ImageNet pretraining or heavy MixUp/CutMix regularization, it is expected to converge slower and underfit or generalize less cleanly than the CNNs.
+
+---
+
+## Study 3A - Milestone 2 Step 1: EfficientCNN Three-Seed Repeatability
+
+- **Author:** Member 2
+- **Scope:** `configs/milestone_2/experiments/efficient_cnn_seed123.yaml` and `efficient_cnn_seed456.yaml`, alongside the completed seed-42 run.
+- **Protocol:** MobileNetV2-style MBConv from random initialization; same data splits, augmentation, optimizer, batch size, step budget, and VAL-based early stopping as the completed seed-42 run.
+
+### Predictions & Reasoning
+
+- The two new VAL macro-F1 results are expected to be broadly comparable to the completed seed-42 result (`0.802891`), with some variation from random initialization and data order. No improvement or ranking change is assumed in advance; report the measured results and their mean and standard deviation across all three seeds.
+
+### Observed Results (Post-Run)
+
+| Seed | VAL Macro-F1 | VAL Top-1 Accuracy | Best Step | Steps Executed | GPU |
+|---:|---:|---:|---:|---:|---|
+| 42 | 0.802891 | 0.805132 | 3000 | 3000 | NVIDIA A100-SXM4-80GB |
+| 123 | 0.816307 | 0.817963 | 2100 | 2900 | Tesla T4 |
+| 456 | 0.785659 | 0.789094 | 2400 | 3000 | Tesla T4 |
+
+- Across the three seeds, VAL macro-F1 is `0.801619 ± 0.015364` (mean ± sample standard deviation, `n=3`).
+- The seed-42 run used an A100 while seeds 123 and 456 used T4 GPUs. All runs used the same recorded training protocol; hardware differed.
+- These are validation metrics; no TEST-set evaluation was performed for this repeatability study.
+
+---
+
+## Study 4 — Milestone 2 Step 2: Five-Optimizer Study & Manual AdamW Verification
+
+- **Author:** Member 2
+- **Scope:** `configs/milestone_2/optimizer_study.yaml` (`sgd` + Nesterov, `rmsprop`, `adam`, `nadam`, `adamw`) across 3 log-spaced LRs each, plus 3-seed replication and `ManualAdamW` verification.
+
+### Predictions & Reasoning
+
+1. **Optimizer & LR Sensitivity:**
+   - `AdamW` and `NAdam` around `lr = 3e-4` to `1e-3` are expected to converge fastest (lowest `steps_to_90pct_best_val_acc`) and reach top `VAL` macro-F1 smoothly.
+   - `SGD + Nesterov (0.9)` is predicted to require learning rates roughly one order of magnitude higher (`~1e-2` to `3e-2`), potentially matching or nearly matching adaptive methods near the end of 3,000 steps while failing badly at `1e-4` (under-training) or too-high LRs.
+   - `RMSprop` and `Adam` without decoupled decay may show slightly wider sensitivity across LRs compared to `AdamW`.
+2. **Manual AdamW Check:**
+   - `ManualAdamW` is mathematically identical to decoupled AdamW, so step-by-step parameter trajectories against `torch.optim.AdamW` are predicted to agree within floating-point rounding (`< 1e-6` in float32, `< 1e-12` in float64).
+
+---
+
+## Study 4B — Corrected Five-LR Optimizer Study
+
+- **Author:** Member 4
+- **Scope:** Rerun the five optimizers using five log-spaced learning rates each and PyTorch-default baseline settings, with a separate run/checkpoint namespace from the three-rate pilot.
+
+### Predictions & Reasoning
+
+- The earlier pilot suggests SGD with Nesterov will favor the higher end of its LR range, while RMSprop, Adam, NAdam, and AdamW will favor the middle-to-upper portion of their ranges. The added endpoints may change those choices.
+- NAdam and AdamW are expected to remain competitive on VAL macro-F1, but the selected optimizer and setting will be determined only from the completed validation results.
+- The optimizer-study baseline will use the installed PyTorch defaults for non-LR parameters; SGD uses momentum 0.9 with Nesterov as required. All runs keep the selected classifier, data splits, augmentation, batch size, schedule, step budget, and early-stopping rule fixed.
+
+---
+
+## Study 5 — Milestone 2 Steps 3 & 4: Decoder Generation & VAE-GAN Comparison
+
+- **Author:** Member 2
+- **Scope:** `configs/milestone_2/generation.yaml` (reusing M1 `vae_latent_128`) and `configs/milestone_2/vae_gan.yaml` (from-scratch 2.76M-param `ConvDiscriminator`).
+
+### Predictions & Reasoning
+
+1. **Prior `N(0, I)` vs. Fitted Latent Gaussian `N(mu, Sigma)` vs. Class-Conditional Gaussian:**
+   - Sampling from the empirical fitted Gaussian `N(mu, Sigma)`—and especially per-class `N(mu_c, Sigma_c)`—is predicted to yield lower FID than uncalibrated `N(0, I)` because aggregate encoded `mu` mass does not fill `N(0, I)` uniformly across all 128 dimensions.
+2. **VAE vs. VAE-GAN (Discarded Discriminator):**
+   - Adding the 4-layer from-scratch discriminator + feature matching is expected to reduce MSE pixel blurring and lower 5,000-image FID relative to pure M1 VAE, at the cost of slightly higher VAL pixel reconstruction MSE and higher risk of training instability (discriminator dominance without spectral norm and label smoothing).
+3. **Copy Check:**
+   - Nearest-`TRAIN` pixel distances of generated images are expected to remain well above zero and comparable to real `VAL`-to-`TRAIN` nearest-neighbor distances, confirming synthesis rather than memorization.
+
+---
+
+## Study 6 — Milestone 2 Step 5: Synthetic Data Augmentation at 10% Labels
+
+- **Author:** Member 2
+- **Scope:** `src/milestone_2/synthetic_augmentation/experiment.py` (`ratio = 0.0` vs `ratio = 1.0` on fixed `train_10pct`, 3 seeds `[42, 123, 456]`).
+
+### Predictions & Reasoning
+
+1. **10%-Label Regime (`ratio = 0` vs. `ratio = 1`):**
+   - Adding 1x class-balanced generated images (~1,122 synthetic + ~1,122 real) generated strictly from `train_10pct`-fitted Gaussians is expected to provide at most a modest gain—or neutral/slightly noisy effect—depending on generator FID and class fidelity: sharper class-conditional samples may modestly reduce overfitting on rare textures, whereas off-class or blurry generated images can introduce label noise that caps `VAL` macro-F1 improvement relative to `ratio = 0`.
+
+---
+
+## Study 3B — Milestone 2 (Member 3): Small ViT Four-Trial Study & Manual AdamW Verification
 
 - **Author:** Member 3
 - **Scope:** `configs/milestone_2/vit_classifier.yaml` (`vit_t1_p8_d192_l6`, `vit_t2_p8_d256_l6`, `vit_t3_p4_d192_l6`, `vit_t4_p4_d256_l6_reg`) and `src/milestone_2/optimizer_study/manual_adamw.py`
