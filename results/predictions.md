@@ -78,6 +78,18 @@
 
 - The two new VAL macro-F1 results are expected to be broadly comparable to the completed seed-42 result (`0.802891`), with some variation from random initialization and data order. No improvement or ranking change is assumed in advance; report the measured results and their mean and standard deviation across all three seeds.
 
+### Observed Results (Post-Run)
+
+| Seed | VAL Macro-F1 | VAL Top-1 Accuracy | Best Step | Steps Executed | GPU |
+|---:|---:|---:|---:|---:|---|
+| 42 | 0.802891 | 0.805132 | 3000 | 3000 | NVIDIA A100-SXM4-80GB |
+| 123 | 0.816307 | 0.817963 | 2100 | 2900 | Tesla T4 |
+| 456 | 0.785659 | 0.789094 | 2400 | 3000 | Tesla T4 |
+
+- Across the three seeds, VAL macro-F1 is `0.801619 ± 0.015364` (mean ± sample standard deviation, `n=3`).
+- The seed-42 run used an A100 while seeds 123 and 456 used T4 GPUs. All runs used the same recorded training protocol; hardware differed.
+- These are validation metrics; no TEST-set evaluation was performed for this repeatability study.
+
 ---
 
 ## Study 4 — Milestone 2 Step 2: Five-Optimizer Study & Manual AdamW Verification
