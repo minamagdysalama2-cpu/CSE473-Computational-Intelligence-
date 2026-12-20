@@ -48,8 +48,29 @@ optimizers:
     weight_decay: 0.0001
     learning_rates: [0.0001, 0.0003, 0.001]
 
+setting_sweeps:
+  sgd:
+    parameter: momentum
+    values: [0.8, 0.95]
+  rmsprop:
+    parameter: momentum
+    values: [0.5, 0.9]
+  adam:
+    parameter: beta2
+    values: [0.99, 0.9999]
+  nadam:
+    parameter: beta2
+    values: [0.99, 0.9999]
+  adamw:
+    parameter: weight_decay
+    values: [0.00001, 0.001]
+
 artifacts:
   table_out: "results/milestone_2/tables/table_2_2_optimizers.csv"
   lr_figure_out: "results/milestone_2/figures/m2_optimizer_val_acc_vs_lr.png"
   seed_figure_out: "results/milestone_2/figures/m2_best_optimizer_curves.png"
   summary_out: "results/milestone_2/optimizer_study_summary.json"
+  setting_sweep_table_out: "results/milestone_2/tables/table_2_6_optimizer_settings.csv"
+  setting_sweep_summary_out: "results/milestone_2/optimizer_setting_sweep_summary.json"
+  seed_replication_table_out: "results/milestone_2/tables/table_2_4_optimizer_seed_replication.csv"
+  seed_replication_summary_out: "results/milestone_2/optimizer_seed_replication_summary.json"

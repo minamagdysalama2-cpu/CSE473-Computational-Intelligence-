@@ -12,6 +12,8 @@ from src.milestone_2.optimizer_study.study import (
     plot_optimizer_lr_sensitivity,
     plot_seed_training_curves,
     run_optimizer_study,
+    run_optimizer_setting_sweeps,
+    run_optimizer_seed_replications,
     save_optimizer_table,
 )
 
@@ -26,4 +28,6 @@ __all__ = [
     "plot_seed_training_curves",
     "evaluate_best_optimizer_on_test",
     "run_optimizer_study",
+    "run_optimizer_setting_sweeps",
+    "run_optimizer_seed_replications",
 ]

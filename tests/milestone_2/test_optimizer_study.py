@@ -15,6 +15,8 @@ from src.milestone_2.optimizer_study import (
     aggregate_seed_runs,
     compute_steps_to_90pct_best_val_acc,
     run_optimizer_study,
+    run_optimizer_setting_sweeps,
+    run_optimizer_seed_replications,
     verify_manual_adamw_against_torch,
 )
 
@@ -135,17 +137,29 @@ def test_optimizer_study_five_optimizers_and_test_eval_smoke(tmp_path: Path) -> 
             "register_checkpoints": False,
             "checkpoint_dir": str(tmp_path / "ckpts"),
             "runs_dir": str(tmp_path / "runs"),
+            "checkpoints_registry": str(tmp_path / "checkpoints.csv"),
         },
         "replication_seeds": [42, 123],
         "optimizers": {
             name: {"learning_rates": [0.001, 0.01]}
             for name in ("sgd", "rmsprop", "adam", "nadam", "adamw")
         },
+        "setting_sweeps": {
+            "sgd": {"parameter": "momentum", "values": [0.8, 0.95]},
+            "rmsprop": {"parameter": "momentum", "values": [0.5, 0.9]},
+            "adam": {"parameter": "beta2", "values": [0.99, 0.9999]},
+            "nadam": {"parameter": "beta2", "values": [0.99, 0.9999]},
+            "adamw": {"parameter": "weight_decay", "values": [0.00001, 0.001]},
+        },
         "artifacts": {
             "table_out": str(tmp_path / "table_2_2.csv"),
             "lr_figure_out": str(tmp_path / "lr.png"),
             "seed_figure_out": str(tmp_path / "seed.png"),
             "summary_out": str(tmp_path / "summary.json"),
+            "seed_replication_table_out": str(tmp_path / "replication_table.csv"),
+            "seed_replication_summary_out": str(tmp_path / "replication_summary.json"),
+            "setting_sweep_table_out": str(tmp_path / "setting_sweep_table.csv"),
+            "setting_sweep_summary_out": str(tmp_path / "setting_sweep_summary.json"),
             "test_json_out": str(tmp_path / "test_eval.json"),
             "test_confusion_figure_out": str(tmp_path / "test_cm.png"),
         },
@@ -163,3 +177,61 @@ def test_optimizer_study_five_optimizers_and_test_eval_smoke(tmp_path: Path) -> 
     with Path(res["table_path"]).open("r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 10
+
+    replication_output = tmp_path / "persistent"
+    setting_sweep = run_optimizer_setting_sweeps(
+        study_path,
+        selected_path,
+        images=images,
+        labels=labels,
+        device_preference="cpu",
+        output_dir=replication_output,
+    )
+    assert set(setting_sweep["per_optimizer"]) == {"sgd", "rmsprop", "adam", "nadam", "adamw"}
+    assert Path(setting_sweep["table_path"]).is_file()
+    with Path(setting_sweep["table_path"]).open("r", encoding="utf-8") as f:
+        setting_rows = list(csv.DictReader(f))
+    assert len(setting_rows) == 15
+    for optimizer_name in ("sgd", "rmsprop", "adam", "nadam", "adamw"):
+        optimizer_rows = [row for row in setting_rows if row["optimizer"] == optimizer_name]
+        selected_rows = [row for row in optimizer_rows if row["selected"] == "True"]
+        assert len(selected_rows) == 1
+        assert float(selected_rows[0]["val_macro_f1"]) == max(
+            float(row["val_macro_f1"]) for row in optimizer_rows
+        )
+
+    replication = run_optimizer_seed_replications(
+        study_path,
+        selected_path,
+        images=images,
+        labels=labels,
+        device_preference="cpu",
+        output_dir=replication_output,
+    )
+    assert set(replication["per_optimizer"]) == {"sgd", "rmsprop", "adam", "nadam", "adamw"}
+    assert replication["best_optimizer"] in replication["per_optimizer"]
+    assert Path(replication["table_path"]).is_file()
+    assert Path(replication["summary_path"]).is_file()
+    with Path(replication["table_path"]).open("r", encoding="utf-8") as f:
+        replication_rows = list(csv.DictReader(f))
+    assert len(replication_rows) == 5
+    assert all(row["seeds"] == "42;123" for row in replication_rows)
+    run_count = len(list((replication_output / "results" / "runs").glob("*.json")))
+    assert run_count in (14, 15)
+    assert all(
+        item["selected_experiment_name"] in {
+            candidate["experiment_name"]
+            for candidate in setting_sweep["per_optimizer"][name]["candidates"]
+        }
+        for name, item in replication["per_optimizer"].items()
+    )
+    repeated = run_optimizer_seed_replications(
+        study_path,
+        selected_path,
+        images=images,
+        labels=labels,
+        device_preference="cpu",
+        output_dir=replication_output,
+    )
+    assert repeated["best_optimizer"] == replication["best_optimizer"]
+    assert len(list((replication_output / "results" / "runs").glob("*.json"))) == run_count
