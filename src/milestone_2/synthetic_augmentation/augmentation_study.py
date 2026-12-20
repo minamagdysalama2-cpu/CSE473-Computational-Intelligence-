@@ -343,25 +343,26 @@ def run_complete_augmentation_study(
     )
     winning_spec: dict[str, Any] = dict(cfg.get("winning_classifier", {}))
     winning_opt_3seed_mean: Optional[float] = cfg.get("winning_optimizer_100pct_mean_val_acc")
+    sel_proto_defaults: dict[str, Any] = {}
+    sel_aug_defaults: Optional[dict[str, Any]] = None
     if sel_path and resolve_path(sel_path).is_file():
         loaded_sel = load_yaml_config(sel_path)
-        if isinstance(loaded_sel.get("model_config"), Mapping):
+        if "model_config" not in winning_spec and isinstance(loaded_sel.get("model_config"), Mapping):
             winning_spec["model_config"] = dict(loaded_sel["model_config"])
         if isinstance(loaded_sel.get("training_protocol"), Mapping):
-            winning_spec["training_protocol"] = {
-                **dict(winning_spec.get("training_protocol", {})),
-                **dict(loaded_sel["training_protocol"]),
-            }
+            sel_proto_defaults = dict(loaded_sel["training_protocol"])
         if isinstance(loaded_sel.get("augmentation"), Mapping):
-            winning_spec["augmentation"] = dict(loaded_sel["augmentation"])
-        if loaded_sel.get("winning_optimizer_3seed_val_acc_mean") is not None:
+            sel_aug_defaults = dict(loaded_sel["augmentation"])
+        if winning_opt_3seed_mean is None and loaded_sel.get("winning_optimizer_3seed_val_acc_mean") is not None:
             winning_opt_3seed_mean = float(loaded_sel["winning_optimizer_3seed_val_acc_mean"])
 
     shared_proto = dict(cfg.get("training_protocol", {}))
+    has_explicit_shared_aug = "augmentation" in cfg
     shared_aug = dict(
         cfg.get(
             "augmentation",
-            {"random_horizontal_flip": True, "random_crop_padding": 4, "color_jitter": 0.1},
+            sel_aug_defaults
+            or {"random_horizontal_flip": True, "random_crop_padding": 4, "color_jitter": 0.1},
         )
     )
     vae_ckpt = str(
@@ -392,8 +393,17 @@ def run_complete_augmentation_study(
             "key": "winning_classifier",
             "display": "Winning classifier",
             "model_config": win_model_cfg,
-            "protocol": {**shared_proto, **dict(winning_spec.get("training_protocol", {}))},
-            "augmentation": dict(winning_spec.get("augmentation", shared_aug)),
+            "protocol": {
+                **sel_proto_defaults,
+                **shared_proto,
+                **dict(winning_spec.get("training_protocol", {})),
+            },
+            "augmentation": dict(
+                winning_spec.get(
+                    "augmentation",
+                    shared_aug if has_explicit_shared_aug else (sel_aug_defaults or shared_aug),
+                )
+            ),
         },
         {
             "key": "finetuned_vae_encoder",

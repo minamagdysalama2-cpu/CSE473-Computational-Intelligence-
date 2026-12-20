@@ -562,8 +562,8 @@
       "val_macro_f1": 0.785026
     }
   ],
-  "checkpoint_path": "/content/CSE473-Computational-Intelligence-/checkpoints/milestone_2/advanced_classifiers/m2_efficient_cnn_seed456_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/advanced_classifiers/m2_efficient_cnn_seed456_best.pt",
   "checkpoint_sha256": "314be3e66fc01c78fe68d0183e85b599d715ae40581fdd419aa03f7de2ed8f6d",
   "notes": "",
-  "run_record_path": "/content/CSE473-Computational-Intelligence-/results/runs/m2_efficient_cnn_seed456.json"
+  "run_record_path": "results/runs/m2_efficient_cnn_seed456.json"
 }

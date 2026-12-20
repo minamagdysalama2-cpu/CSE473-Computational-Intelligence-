@@ -17,14 +17,14 @@
     "training_time_sec_mean": 93.558,
     "training_time_sec_std": 0.41,
     "best_seed": 42,
-    "best_checkpoint_path": "/content/repo/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
+    "best_checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
     "best_checkpoint_sha256": "ffd390d0950d596e57e0af1098ad5d5bd1ad2e71c33d88120427d0a17318df6c"
   },
-  "table_path": "/content/repo/results/milestone_2/tables/table_2_2_optimizers.csv",
-  "lr_figure_path": "/content/repo/results/milestone_2/figures/m2_optimizer_val_acc_vs_lr.png",
-  "seed_figure_path": "/content/repo/results/milestone_2/figures/m2_best_optimizer_curves.png",
+  "table_path": "results/milestone_2/tables/table_2_2_optimizers.csv",
+  "lr_figure_path": "results/milestone_2/figures/m2_optimizer_val_acc_vs_lr.png",
+  "seed_figure_path": "results/milestone_2/figures/m2_best_optimizer_curves.png",
   "test_evaluation": {
-    "checkpoint_path": "/content/repo/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
+    "checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_seed42_best.pt",
     "model_name": "residual_cnn",
     "optimizer": "nadam",
     "learning_rate": 0.001,
@@ -248,6 +248,6 @@
         "f1": 0.897196
       }
     },
-    "confusion_figure": "/content/repo/results/milestone_2/figures/m2_best_classifier_test_confusion_matrix.png"
+    "confusion_figure": "results/milestone_2/figures/m2_best_classifier_test_confusion_matrix.png"
   }
 }

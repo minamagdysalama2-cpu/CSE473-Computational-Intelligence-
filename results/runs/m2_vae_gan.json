@@ -728,7 +728,7 @@
       "prior_diversity_std": 0.18837
     }
   ],
-  "checkpoint_path": "/content/repo/checkpoints/milestone_2/vae_gan/m2_vae_gan_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/vae_gan/m2_vae_gan_best.pt",
   "checkpoint_sha256": "d4dfd8553990cd7930ae1f49865b57b118cdeaf51f849c078c6b589a64af8c52",
   "notes": ""
 }

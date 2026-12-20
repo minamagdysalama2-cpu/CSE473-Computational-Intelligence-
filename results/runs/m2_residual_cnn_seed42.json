@@ -572,8 +572,8 @@
       "val_macro_f1": 0.838035
     }
   ],
-  "checkpoint_path": "/content/repo/checkpoints/milestone_2/advanced_classifiers/m2_residual_cnn_seed42_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/advanced_classifiers/m2_residual_cnn_seed42_best.pt",
   "checkpoint_sha256": "240b8e474ebeb177772e315a06352ee4bd8b95ac0f6c71d26ddd078c6efa2458",
   "notes": "",
-  "run_record_path": "/content/repo/results/runs/m2_residual_cnn_seed42.json"
+  "run_record_path": "results/runs/m2_residual_cnn_seed42.json"
 }

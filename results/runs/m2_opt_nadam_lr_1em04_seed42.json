@@ -569,8 +569,8 @@
       "val_macro_f1": 0.781859
     }
   ],
-  "checkpoint_path": "/content/repo/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em04_seed42_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em04_seed42_best.pt",
   "checkpoint_sha256": "f915542d2b50b108b204d540a809addee7a80101b6436616d9323e96967d508f",
   "notes": "",
-  "run_record_path": "/content/repo/results/runs/m2_opt_nadam_lr_1em04_seed42.json"
+  "run_record_path": "results/runs/m2_opt_nadam_lr_1em04_seed42.json"
 }

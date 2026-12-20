@@ -35,7 +35,7 @@
         "training_time_sec_mean": 296.419,
         "training_time_sec_std": 6.597,
         "best_seed": 456,
-        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_sgd_lr_3em02_momentum_0p95_seed456_best.pt",
+        "best_checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_sgd_lr_3em02_momentum_0p95_seed456_best.pt",
         "best_checkpoint_sha256": "bea8e85be05a7080042127210ffa73f15c6f2a1dfdc62e60df1d1d85b1ae6aa1"
       },
       "seed_runs": [
@@ -89,7 +89,7 @@
         "training_time_sec_mean": 294.266,
         "training_time_sec_std": 3.195,
         "best_seed": 42,
-        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42_best.pt",
+        "best_checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_rmsprop_lr_1em03_momentum_0p5_seed42_best.pt",
         "best_checkpoint_sha256": "7f21f6a2c546e496d56f29dc2cd3851ddf2a3142cb87e73a7519082dac580e6c"
       },
       "seed_runs": [
@@ -143,7 +143,7 @@
         "training_time_sec_mean": 297.825,
         "training_time_sec_std": 2.294,
         "best_seed": 42,
-        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_adam_lr_1em03_beta2_0p99_seed42_best.pt",
+        "best_checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_adam_lr_1em03_beta2_0p99_seed42_best.pt",
         "best_checkpoint_sha256": "6ec0562407551628582795e034befa7442d0190dbfc2ac09dde3d538df452a82"
       },
       "seed_runs": [
@@ -197,7 +197,7 @@
         "training_time_sec_mean": 301.832,
         "training_time_sec_std": 0.919,
         "best_seed": 42,
-        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_beta2_0p99_seed42_best.pt",
+        "best_checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_beta2_0p99_seed42_best.pt",
         "best_checkpoint_sha256": "5359e7211886e42cbcf024383564b84a11d2b94661aba34f4a219c149aaad20b"
       },
       "seed_runs": [
@@ -251,7 +251,7 @@
         "training_time_sec_mean": 301.476,
         "training_time_sec_std": 2.916,
         "best_seed": 42,
-        "best_checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_adamw_lr_1em03_seed42_best.pt",
+        "best_checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_adamw_lr_1em03_seed42_best.pt",
         "best_checkpoint_sha256": "d17b9c9a65948bde722887c02fb75c9006ea23759ee794819791c68d99975385"
       },
       "seed_runs": [
@@ -282,5 +282,5 @@
       ]
     }
   },
-  "table_path": "/content/drive/MyDrive/optimizer_steps/results/milestone_2/tables/table_2_4_optimizer_seed_replication.csv"
+  "table_path": "results/milestone_2/tables/table_2_4_optimizer_seed_replication.csv"
 }

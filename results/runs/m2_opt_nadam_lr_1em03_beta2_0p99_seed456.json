@@ -22,9 +22,9 @@
     "splits_dir": "data/splits",
     "num_workers": 4,
     "pin_memory": true,
-    "checkpoint_dir": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study",
-    "checkpoints_registry": "/content/drive/MyDrive/optimizer_steps/results/checkpoints.csv",
-    "runs_dir": "/content/drive/MyDrive/optimizer_steps/results/runs",
+    "checkpoint_dir": "checkpoints/milestone_2/optimizer_study",
+    "checkpoints_registry": "results/checkpoints.csv",
+    "runs_dir": "results/runs",
     "augmentation": {
       "random_horizontal_flip_p": 0.5,
       "random_crop_size": 64,
@@ -570,8 +570,8 @@
       "val_macro_f1": 0.868676
     }
   ],
-  "checkpoint_path": "/content/drive/MyDrive/optimizer_steps/checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_beta2_0p99_seed456_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/optimizer_study/m2_opt_nadam_lr_1em03_beta2_0p99_seed456_best.pt",
   "checkpoint_sha256": "8c5c816ced996b731383cb13ef2f8efe57676c476b59331254b975bc6549ec40",
   "notes": "",
-  "run_record_path": "/content/drive/MyDrive/optimizer_steps/results/runs/m2_opt_nadam_lr_1em03_beta2_0p99_seed456.json"
+  "run_record_path": "results/runs/m2_opt_nadam_lr_1em03_beta2_0p99_seed456.json"
 }

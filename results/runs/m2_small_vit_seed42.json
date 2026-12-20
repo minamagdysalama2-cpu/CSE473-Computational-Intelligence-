@@ -565,8 +565,8 @@
       "val_macro_f1": 0.64249
     }
   ],
-  "checkpoint_path": "/content/repo/checkpoints/milestone_2/advanced_classifiers/m2_small_vit_seed42_best.pt",
+  "checkpoint_path": "checkpoints/milestone_2/advanced_classifiers/m2_small_vit_seed42_best.pt",
   "checkpoint_sha256": "b60d6a5901dca1e17c3320d51e04c540ea0af11f6db97fa94c5d6ad86c008310",
   "notes": "",
-  "run_record_path": "/content/repo/results/runs/m2_small_vit_seed42.json"
+  "run_record_path": "results/runs/m2_small_vit_seed42.json"
 }
