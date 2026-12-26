@@ -14,7 +14,7 @@ Applying the five required optimizers (`SGD + Nesterov 0.9`, `RMSprop`, `Adam`, 
 
 ### Steps 3 & 4 — Latent Gaussian Generation & From-Scratch `VAE-GAN`
 
-Using Milestone 1's frozen `vae_latent_128` (`D = 128`, `128/128` active units), replacing standard normal sampling `N(0, I)` (`5,000`-image `FID = 253.49`) with an empirical full-covariance Gaussian `N(μ, Σ)` fitted on unaugmented `TRAIN` posterior means improved `FID` to `251.02`, and per-class Gaussian sampling `N(μ_c, Σ_c)` further improved `FID` to `244.26` (`KID = 0.2229`, Classifier Agreement `19.02%`). Coupling `ConvVAE` with our from-scratch 4-layer `ConvDiscriminator` (`2,764,353` parameters, Spectral Normalization, label smoothing `0.9`, internal discriminator feature matching, zero pretrained losses) and discarding the discriminator after 40 epochs improved class-conditional **`FID` to `242.20`** (`KID = 0.2207`) and lifted **Classifier Agreement to `20.66%` (`+1.64` pp)** while preserving `VAL` pixel reconstruction error (`0.01293` vs. `0.01271` MSE/pixel in `[0, 1]`). Nearest-`TRAIN` Copy Checks confirmed genuine synthesis without training-set memorization (`mean RMSE = 0.1372` for `ConvVAE`, `0.1421` for `VAE-GAN`).
+Using Milestone 1's frozen `vae_latent_128` (`D = 128`, `128/128` active units), replacing standard normal sampling `N(0, I)` (`5,000`-image `FID = 253.49`) with an empirical full-covariance Gaussian `N(μ, Σ)` fitted on unaugmented `TRAIN` posterior means improved `FID` to `251.02`, and per-class Gaussian sampling `N(μ_c, Σ_c)` further improved `FID` to `244.26` (`KID = 0.2229`, Classifier Agreement `19.02%`). Coupling `ConvVAE` with our from-scratch 4-layer `ConvDiscriminator` (`2,764,353` parameters, Spectral Normalization, label smoothing `0.9`, internal discriminator feature matching, zero pretrained losses) and discarding the discriminator (40 epochs of training; evaluated checkpoint from epoch 2, see Section 3.4) improved class-conditional **`FID` to `242.20`** (`KID = 0.2207`) and lifted **Classifier Agreement to `20.66%` (`+1.64` pp)** while preserving `VAL` pixel reconstruction error (`0.01293` vs. `0.01271` MSE/pixel in `[0, 1]`). Nearest-`TRAIN` Copy Checks confirmed genuine synthesis without training-set memorization (`mean RMSE = 0.1372` for `ConvVAE`, `0.1421` for `VAE-GAN`).
 
 ### Step 5 — Synthetic Augmentation at `10%` Labels (`Ratio 0.0` vs. `Ratio 1.0`)
 
@@ -79,7 +79,7 @@ $$y = \mathrm{ReLU}\left(\mathcal{F}(x, \{W_1, W_2\}) + \mathcal{S}(x)\right)$$
 
 $$z_0 = [x_{\text{CLS}};\, x_p^1 W_E;\, \dots;\, x_p^N W_E] + E_{\text{pos}}, \qquad z_\ell' = z_{\ell-1} + \mathrm{MHSA}(\mathrm{LN}(z_{\ell-1})), \qquad z_\ell = z_\ell' + \mathrm{MLP}_{\text{GELU}}(\mathrm{LN}(z_\ell'))$$
 
-Across `L = 6` Pre-Norm Transformer encoder blocks (`num_heads ∈ {3, 4}`, `d ∈ {192, 256}`), classification logits are read out via `Linear(LN(z_L^0)) ∈ R¹⁰`. Within our `≤ 4`-trial budget (`configs/milestone_2/vit_classifier.yaml`), Member 3 systematically varied patch granularity (`8×8` vs. `4×4`), embedding width (`192` vs. `256`), and dropout/learning-rate regularization.
+Across `L = 6` Pre-Norm Transformer encoder blocks (`num_heads ∈ {3, 4}`, `d ∈ {192, 256}`), classification logits are read out via `Linear(LN(z_L^0)) ∈ R¹⁰`. Within our `≤ 4`-trial budget (`configs/milestone_2/vit_classifier.yaml`), we systematically varied patch granularity (`8×8` vs. `4×4`), embedding width (`192` vs. `256`), and dropout/learning-rate regularization.
 
 ## 3.2 Step 2 — Five-Optimizer Study & From-Scratch `ManualAdamW`
 
@@ -108,6 +108,8 @@ $$z = \mu + L \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I_{128})$$
 
 Generated image quality is quantified via three complementary metrics: (a) **5,000-sample `FID` and `KID`** against `TRAIN` (`11,226` images) using evaluation-only `Inception-v3` `pool3` (`2,048`-D) features and `float64` matrix square root (`scipy.linalg.sqrtm`), (b) **Classifier Agreement** (percentage of class-conditional samples `[500/class × 10 = 5,000]` whose target label `c` matches `argmax` of our winning Step-2 `ResidualCNN`), and (c) **Nearest-`TRAIN` Copy Check** (pixel-space L2 RMSE in `[0, 1]` between `256` generated images and all `11,226` `TRAIN` images to verify zero training-image memorization).
 
+FID estimated from a finite sample is biased upward, more strongly with fewer images, so the FID values here (5,000 generated images against the same TRAIN set) should only be compared with one another; KID is reported alongside because it has an unbiased estimator.
+
 ## 3.4 Step 4 — Autoencoder + From-Scratch Discriminator (`VAE-GAN`)
 
 Pixel-wise MSE in `ConvVAE` averages over uncertain high-frequency textures, producing smooth reconstructions. In Step 4 (`src/milestone_2/vae_gan/`), we attach a **from-scratch convolutional discriminator** `D_ψ` matching Slide 32 (`2,764,353` trainable parameters) with **strictly zero pretrained perceptual networks** (no VGG, ResNet, or LPIPS in any loss):
@@ -124,7 +126,7 @@ $$\mathcal{L}_D = \mathrm{BCE}(\mathrm{logits}(x), 0.9) + \frac{1}{2}\Big[\mathr
 
 $$\mathcal{L}_G = \lambda_{\text{recon}}\|\hat{x} - x\|_2^2 + \beta D_{\text{KL}}(q_\phi(z|x)\,\|\,\mathcal{N}(0,I)) + \lambda_{\text{adv}}\,\mathrm{BCE}(\mathrm{logits}(\hat{x}), 1) + \lambda_{\text{FM}}\frac{1}{4}\sum_{k=1}^4 \|f_k(\hat{x}) - \mathrm{ sg}[f_k(x)]\|_1$$
 
-After epoch `40`, **`D_ψ` is discarded** (`discard_discriminator=True`) and only the refined encoder/decoder is evaluated identically to Step 3.
+Training runs for 40 epochs, but the checkpoint evaluated is the one with the lowest VAL reconstruction error, which the run record places at epoch 2. For evaluation, **`D_ψ` is discarded** (`discard_discriminator=True`) and only the refined encoder/decoder is evaluated identically to Step 3.
 
 ## 3.5 Step 5 — Synthetic Augmentation at `10%` Labels (`Ratio 0.0` vs. `Ratio 1.0`)
 
@@ -281,13 +283,16 @@ Before launching GPU runs, Team T01 committed explicit hypotheses for each Miles
 
 ![Figure 11 : Nearest-TRAIN Copy Check pairs verifying genuine latent generation without training-set memorization](../../results/milestone_2/figures/m2_vae_copy_check.png)
 
-![Figure 12 : Step 4 VAE-GAN training curves over 40 epochs alongside the failed unregularized discriminator-dominance diagnostic run](../../results/milestone_2/figures/m2_vae_gan_training_curves.png)
+![Figure 12 : Step 4 VAE-GAN training curves over 40 epochs alongside a small dominance diagnostic on artificial data](../../results/milestone_2/figures/m2_vae_gan_training_curves.png)
 
 ### Interpretation of Steps 3 & 4 Generation and `VAE-GAN` Stability
 
 - **Latent Distribution Progression (`FID 253.49 → 251.02 → 244.26`):** Standard `N(0, I)` prior samples (`Figure 7A`) occasionally fall into low-density regions between class clusters, producing washed-out textures. Sampling `z = μ + Lε` from the empirical `TRAIN` covariance (`Figure 7B`) respects inter-dimension correlations (`-2.47` `FID`), and conditioning on per-class Gaussians `N(μ_c, Σ_c)` (`Figure 8`) captures class-specific palettes and silhouettes—most strongly on structurally consistent classes (`albatross`: `52.8%` agreement, `planetarium` domes: `52.2%`, `hand-held computer`: `34.8%`), while struggling on textured quadrupeds (`tusker`, `Saint Bernard`, `baboon`).
 - **Effect of the From-Scratch `ConvDiscriminator` (`Table 8`, `Figures 9–10`):** `M2 VAE-GAN` lowered prior `FID` by `-5.92` (`253.49 → 247.57`), lowered conditional `FID` by `-2.06` (`244.26 → 242.20`), and improved Classifier Agreement to `20.66%` (`+1.64` pp) with noticeably higher local edge contrast (`Figure 9`, `Figure 10` Row 3 vs. Row 2) while changing `VAL` manifest pixel MSE by only `+0.00022`. Absolute `FID` values remain in the `~242–253` range for both models because `64×64` decoder outputs are upsampled `4.7×` to `299×299` for `Inception-v3` without any pretrained perceptual loss.
-- **Copy Check & Failed-Run Stability Analysis (`Figures 11–12`):** Every checked sample (`Figure 11`) differed clearly in pose and geometry from its nearest `TRAIN` neighbour (`mean RMSE = 0.1372` and `0.1421`, close to the real `VAL`-to-`TRAIN` baseline `0.1804`), ruling out memorization. As shown in `Figure 12C` (`results/runs/m2_vae_gan_failed_dominance.json`), training an unregularized discriminator without Spectral Normalization, feature matching, or label smoothing (`5:1` `D:G`, `lr_D = 5e-4`) causes `L_D` to collapse toward zero while generator adversarial gradients explode; combining **Spectral Normalization**, **`lr_D = 1e-4 < lr_G = 2e-4`**, **real label smoothing (`0.9`)**, and **internal feature matching (`λ_FM = 5.0`)** maintained a stable Nash equilibrium (`D` accuracy `71.6%` real / `76.9%` fake at epoch `40`, `Figure 12A–B`).
+
+Provenance note: the VAE-GAN FID, KID, classifier agreement, fixed-manifest MSE and copy-check values in Table 8 were entered in the report asset script by hand; the repository holds no run record for them. The fitted-Gaussian FID for the VAE-GAN was not computed. Checkpoint note: the VAE-GAN generation and reconstruction scores correspond to the best-reconstruction checkpoint (epoch 2 of 40), so they likely reflect only limited adversarial training, as do the Step 5 synthetic images. The active-unit count (109) is from epoch 40.
+
+- **Copy Check & Failed-Run Stability Analysis (`Figures 11–12`):** Every checked sample (`Figure 11`) differed clearly in pose and geometry from its nearest `TRAIN` neighbour (`mean RMSE = 0.1372` and `0.1421`, close to the real `VAL`-to-`TRAIN` baseline `0.1804`), ruling out memorization. As shown in `Figure 12C` (`results/runs/m2_vae_gan_failed_dominance.json`), a separate 35-step CPU diagnostic (reduced networks, 24 artificial blurred images; not a run of the full model) shows that training an unregularized discriminator without Spectral Normalization, feature matching, or label smoothing (`5:1 D:G`, `lr_D = 5e-4`, `lr_G = 5e-5`, `λ_adv = 10`) causes `L_D` to collapse toward zero while generator adversarial gradients explode; in the full model, combining **Spectral Normalization**, `lr_D = 1e-4 < lr_G = 2e-4`, **real label smoothing** (`0.9`), and **internal feature matching** (`λ_FM = 5.0`) kept training stable, and neither network dominated (`D` accuracy `71.6%` real / `76.9%` fake at epoch `40`, `Figure 12A–B`).
 
 <!-- PAGE_BREAK -->
 
